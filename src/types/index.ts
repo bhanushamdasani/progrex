@@ -45,6 +45,9 @@ export type EquipmentType =
   | 'Smith Machine'
   | 'Ab Coaster'
   | 'Assisted Pull-up Machine'
+  | 'Pull-Up Bar'
+  | 'Resistance Bands'
+  | 'Chair / Bench'
   | 'Bodyweight';
 
 export type TrainingMode = 'gym' | 'home' | 'mix';

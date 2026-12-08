@@ -9,6 +9,7 @@ import {
 } from './calculations';
 import { generateWorkoutPlanForProfile } from './planGenerator';
 import { DEFAULT_PROFILE } from '../data/defaultData';
+import { EXERCISES } from '../data/exercises';
 import { WorkoutSession } from '../types';
 
 describe('AetherFit OS Core Calculations', () => {
@@ -121,26 +122,45 @@ describe('AetherFit OS Core Calculations', () => {
     expect(femaleTargets.bmr).toBeLessThan(1500);
     expect(femaleTargets.calorieTarget).toBeGreaterThanOrEqual(1800);
 
+    const validIds = new Set(EXERCISES.map((e) => e.id));
+
     const homeBw = generateWorkoutPlanForProfile({
       ...DEFAULT_PROFILE,
       trainingMode: 'home',
       homeEquipment: ['bodyweight']
     });
     expect(homeBw).toHaveLength(7);
-    expect(homeBw[0].title).toContain('Zero-Equipment');
+    expect(homeBw[0].title).toContain('Bodyweight');
+    const bwIds = homeBw.flatMap((d) => d.blocks.flatMap((b) => b.exercises.map((e) => e.exerciseId)));
+    expect(bwIds).toContain('home-pike-pushup');
+    expect(bwIds).toContain('home-reverse-lunge');
+    expect(bwIds).toContain('home-superman-ytw');
+    bwIds.forEach((id) => expect(validIds.has(id)).toBe(true));
+
+    const homeFull = generateWorkoutPlanForProfile({
+      ...DEFAULT_PROFILE,
+      trainingMode: 'home',
+      homeEquipment: ['bodyweight', 'chair_bench', 'bands', 'pullup_bar']
+    });
+    const fullIds = homeFull.flatMap((d) => d.blocks.flatMap((b) => b.exercises.map((e) => e.exerciseId)));
+    expect(fullIds).toContain('home-doorway-pullup');
+    expect(fullIds).toContain('home-band-chest-press');
+    expect(fullIds).toContain('home-decline-pushup');
+    expect(fullIds).toContain('home-bulgarian-split-squat');
+    fullIds.forEach((id) => expect(validIds.has(id)).toBe(true));
 
     const homeDb = generateWorkoutPlanForProfile({
       ...DEFAULT_PROFILE,
       trainingMode: 'home',
       homeEquipment: ['bodyweight', 'dumbbells']
     });
-    expect(homeDb[0].title).toContain('Dumbbell');
+    expect(homeDb[0].title).toContain('Dumbbells');
 
     const mixPlan = generateWorkoutPlanForProfile({
       ...DEFAULT_PROFILE,
       trainingMode: 'mix'
     });
-    expect(mixPlan[0].title).toContain('Warrior');
-    expect(mixPlan[4].title).toContain('Home');
+    expect(mixPlan[0].title).toContain('Gym Day 1');
+    expect(mixPlan[4].title).toContain('Home Day 5');
   });
 });
