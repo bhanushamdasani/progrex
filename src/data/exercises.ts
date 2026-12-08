@@ -752,6 +752,7 @@ export const EXERCISES: Exercise[] = [
     easierVariation: 'Seated shoulder & ankle circles',
     harderVariation: 'Add world’s greatest stretch',
     substitutions: [],
-    svgType: 'core'
+    svgType: 'core',
+    gifUrl: '/media/1714-2Ryn564.gif'
   }
 ];

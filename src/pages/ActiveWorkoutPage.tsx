@@ -3,7 +3,6 @@ import { AppState, Exercise, LoggedSet, WorkoutSession } from '../types';
 import { EXERCISES } from '../data/exercises';
 import { calculateReadiness, getProgressionSuggestion } from '../utils/calculations';
 import { haptic } from '../utils/haptics';
-import { ExerciseDiagram } from '../components/ExerciseDiagram';
 import { ExerciseVisualModal } from '../components/ExerciseVisualModal';
 import { getTodayISO } from '../data/defaultData';
 import {
@@ -447,14 +446,12 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                   onClick={() => def && setVisualEx(def)}
                   className="flex items-center gap-3 text-left group"
                 >
-                  {def?.gifUrl ? (
+                  {def?.gifUrl && (
                     <img
                       src={def.gifUrl}
                       alt={ex.exerciseName}
                       className="w-12 h-12 rounded-lg object-cover bg-white shrink-0"
                     />
-                  ) : (
-                    def && <ExerciseDiagram type={def.svgType} className="w-12 h-12" />
                   )}
                   <div>
                     <h3 className="font-bold text-sm sm:text-base group-hover:text-emerald-400 transition-colors">{ex.exerciseName}</h3>

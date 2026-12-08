@@ -1,8 +1,6 @@
 import React from 'react';
 import { Exercise } from '../types';
-import { ExerciseDiagram } from './ExerciseDiagram';
 import { MuscleAnatomySvg } from './MuscleAnatomySvg';
-import { PostureSequenceSvg } from './PostureSequenceSvg';
 import { X, ShieldCheck, AlertTriangle } from 'lucide-react';
 
 interface Props {
@@ -24,7 +22,13 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
       >
         <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-3">
           <div className="flex items-center gap-3">
-            <ExerciseDiagram type={exercise.svgType} className="w-12 h-12" />
+            {exercise.gifUrl && (
+              <img
+                src={exercise.gifUrl}
+                alt={exercise.name}
+                className="w-12 h-12 rounded-xl object-cover bg-white shrink-0"
+              />
+            )}
             <div>
               <h2 className="text-lg font-bold leading-snug">{exercise.name}</h2>
               <p className="text-xs text-[var(--text-muted)]">
@@ -41,28 +45,21 @@ export const ExerciseVisualModal: React.FC<Props> = ({ exercise, onClose }) => {
           </button>
         </div>
 
-        {/* Animated GIF + Posture Sequence + Muscle Map */}
-        {exercise.gifUrl && (
-          <div className="rounded-xl bg-white p-3 flex flex-col items-center justify-center">
-            <img
-              src={exercise.gifUrl}
-              alt={exercise.name}
-              className="max-h-44 object-contain rounded-lg"
-            />
-            <span className="text-[10px] text-slate-500 mt-1">
-              Animation © Gym visual (exercises-dataset)
-            </span>
-          </div>
-        )}
-
+        {/* Real GitHub GIF + Muscle Map */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3.5 flex flex-col justify-center gap-2">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] text-center">
-              Posture &amp; Movement Path
+          {exercise.gifUrl && (
+            <div className="rounded-xl bg-white p-3 flex flex-col items-center justify-center">
+              <img
+                src={exercise.gifUrl}
+                alt={exercise.name}
+                className="max-h-48 object-contain rounded-lg"
+              />
+              <span className="text-[10px] text-slate-500 mt-1.5">
+                © Gym visual (exercises-dataset)
+              </span>
             </div>
-            <PostureSequenceSvg type={exercise.svgType} />
-          </div>
-          <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3.5">
+          )}
+          <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3.5 flex flex-col justify-center">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] text-center mb-1">
               Muscles Trained
             </div>

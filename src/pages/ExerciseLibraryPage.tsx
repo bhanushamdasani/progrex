@@ -2,9 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { EXERCISES } from '../data/exercises';
 import datasetRaw from '../data/datasetExercises.json';
 import { EquipmentType, Exercise, MuscleGroup } from '../types';
-import { ExerciseDiagram } from '../components/ExerciseDiagram';
 import { MuscleAnatomySvg } from '../components/MuscleAnatomySvg';
-import { PostureSequenceSvg } from '../components/PostureSequenceSvg';
 import { Search, ShieldCheck, AlertTriangle } from 'lucide-react';
 
 interface DatasetExercise {
@@ -271,7 +269,9 @@ export const ExerciseLibraryPage: React.FC<Props> = ({ availableEquipment }) => 
                     : 'bg-[var(--surface)] border-[var(--border)] hover:border-slate-600'
                 }`}
               >
-                <ExerciseDiagram type={ex.svgType} className="w-11 h-11" />
+                {ex.gifUrl && (
+                  <img src={ex.gifUrl} alt={ex.name} loading="lazy" className="w-11 h-11 rounded-lg object-cover bg-white shrink-0" />
+                )}
                 <div className="min-w-0 flex-1">
                   <div className="font-semibold text-sm truncate">{ex.name}</div>
                   <div className="text-xs text-[var(--text-muted)] flex items-center gap-2 mt-0.5">
@@ -288,7 +288,9 @@ export const ExerciseLibraryPage: React.FC<Props> = ({ availableEquipment }) => 
             {selected && (
               <div className="card p-5 space-y-4">
                 <div className="flex items-start gap-4">
-                  <ExerciseDiagram type={selected.svgType} className="w-14 h-14" />
+                  {selected.gifUrl && (
+                    <img src={selected.gifUrl} alt={selected.name} className="w-14 h-14 rounded-xl object-cover bg-white shrink-0" />
+                  )}
                   <div>
                     <h2 className="text-lg font-bold">{selected.name}</h2>
                     <p className="text-xs text-[var(--text-muted)] mt-0.5">
@@ -312,13 +314,13 @@ export const ExerciseLibraryPage: React.FC<Props> = ({ availableEquipment }) => 
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3.5 flex flex-col justify-center gap-2">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] text-center">
-                      Posture &amp; Movement Path
+                  {selected.gifUrl && (
+                    <div className="rounded-xl bg-white p-3 flex flex-col items-center justify-center">
+                      <img src={selected.gifUrl} alt={selected.name} className="max-h-48 object-contain rounded-lg" />
+                      <span className="text-[10px] text-slate-500 mt-1">© Gym visual (exercises-dataset)</span>
                     </div>
-                    <PostureSequenceSvg type={selected.svgType} />
-                  </div>
-                  <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3.5">
+                  )}
+                  <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3.5 flex flex-col justify-center">
                     <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] text-center mb-1">
                       Muscles Trained
                     </div>

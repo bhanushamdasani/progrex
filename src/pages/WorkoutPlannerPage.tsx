@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { AppState, Exercise, MuscleGroup } from '../types';
 import { EXERCISES } from '../data/exercises';
 import { RESEARCH_SOURCES } from '../data/research';
-import { ExerciseDiagram } from '../components/ExerciseDiagram';
 import { ExerciseVisualModal } from '../components/ExerciseVisualModal';
 import {
   Play,
@@ -154,15 +153,13 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
                         onClick={() => setVisualEx(ex)}
                         className="flex items-center gap-3 min-w-0 text-left flex-1"
                       >
-                        {ex.gifUrl ? (
+                        {ex.gifUrl && (
                           <img
                             src={ex.gifUrl}
                             alt={ex.name}
                             loading="lazy"
                             className="w-14 h-14 rounded-lg object-cover bg-white shrink-0"
                           />
-                        ) : (
-                          <ExerciseDiagram type={ex.svgType} className="w-14 h-14" />
                         )}
                         <div className="min-w-0">
                           <div className="font-semibold text-sm truncate">{ex.name}</div>
