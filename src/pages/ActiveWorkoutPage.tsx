@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { AppState, Exercise, LoggedSet, WorkoutSession } from '../types';
 import { EXERCISES } from '../data/exercises';
-import { calculateReadiness, getProgressionSuggestion } from '../utils/calculations';
+import { calculateReadiness, estimate1RM, getProgressionSuggestion } from '../utils/calculations';
 import { haptic } from '../utils/haptics';
+import { playTimerChime } from '../utils/audioCue';
 import { ExerciseVisualModal } from '../components/ExerciseVisualModal';
 import { getTodayISO } from '../data/defaultData';
 import {
@@ -16,7 +17,9 @@ import {
   Trophy,
   XCircle,
   Sparkles,
-  Eye
+  Eye,
+  Sun,
+  Calculator
 } from 'lucide-react';
 
 interface Props {
@@ -37,6 +40,14 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
   const [summarySession, setSummarySession] = useState<WorkoutSession | null>(null);
   const [visualEx, setVisualEx] = useState<Exercise | null>(null);
 
+  // Screen Wake Lock ("Keep Screen Awake" during workout)
+  const [wakeLockActive, setWakeLockActive] = useState(false);
+
+  // Plate Calculator
+  const [plateOpen, setPlateOpen] = useState(false);
+  const [plateTargetKg, setPlateTargetKg] = useState(80);
+  const [barWeightKg, setBarWeightKg] = useState(20);
+
   // Built-in HIIT Interval Timer
   const [hiitOpen, setHiitOpen] = useState(false);
   const [hiitWorkSec, setHiitWorkSec] = useState(30);
@@ -50,6 +61,30 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
   const todaySleep = state.sleepLogs[getTodayISO()];
   const readiness = calculateReadiness(todaySleep);
 
+  // Screen Wake Lock lifecycle
+  useEffect(() => {
+    let sentinel: WakeLockSentinel | null = null;
+    const requestLock = async () => {
+      if (!wakeLockActive || !('wakeLock' in navigator)) return;
+      try {
+        sentinel = await navigator.wakeLock.request('screen');
+      } catch {
+        // Ignore if battery saver blocks wake lock
+      }
+    };
+    const onVis = () => {
+      if (document.visibilityState === 'visible' && wakeLockActive) requestLock();
+    };
+    if (wakeLockActive) {
+      requestLock();
+      document.addEventListener('visibilitychange', onVis);
+    }
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      sentinel?.release().catch(() => {});
+    };
+  }, [wakeLockActive]);
+
   // HIIT interval tick
   useEffect(() => {
     if (!hiitRunning) return;
@@ -57,14 +92,20 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
       setHiitSecondsLeft((prev) => {
         if (prev > 1) return prev - 1;
         if (hiitPhase === 'work') {
+          haptic('tap');
+          playTimerChime('hiit_rest');
           setHiitPhase('recover');
           return hiitRestSec;
         }
         if (hiitCurrentRound < hiitRounds) {
+          haptic('success');
+          playTimerChime('hiit_work');
           setHiitCurrentRound((r) => r + 1);
           setHiitPhase('work');
           return hiitWorkSec;
         }
+        haptic('success');
+        playTimerChime('rest_done');
         setHiitRunning(false);
         return 0;
       });
@@ -84,11 +125,17 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
     return () => clearInterval(interval);
   }, [session?.id, session?.status, session?.durationSeconds]);
 
-  // Rest countdown timer
+  // Rest countdown timer with audio + haptic cue
   useEffect(() => {
     if (restRemaining <= 0) return;
     const t = setInterval(() => {
-      setRestRemaining((prev) => Math.max(0, prev - 1));
+      setRestRemaining((prev) => {
+        if (prev === 1) {
+          haptic('success');
+          playTimerChime('rest_done');
+        }
+        return Math.max(0, prev - 1);
+      });
     }, 1000);
     return () => clearInterval(t);
   }, [restRemaining]);
@@ -304,6 +351,30 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
           </button>
 
           <button
+            onClick={() => setWakeLockActive(!wakeLockActive)}
+            className={`p-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1 ${
+              wakeLockActive
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
+                : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
+            }`}
+            title="Keep screen awake during workout"
+          >
+            <Sun className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={() => setPlateOpen(!plateOpen)}
+            className={`p-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1 ${
+              plateOpen
+                ? 'bg-blue-500/15 border-blue-500/40 text-blue-400'
+                : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
+            }`}
+            title="Plate Calculator"
+          >
+            <Calculator className="w-4 h-4" />
+          </button>
+
+          <button
             onClick={() => setHiitOpen(!hiitOpen)}
             className="rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold px-3 py-2 text-xs"
           >
@@ -326,6 +397,58 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
           </button>
         </div>
       </div>
+
+      {/* Plate Calculator Drawer */}
+      {plateOpen && (() => {
+        const perSide = Math.max(0, (plateTargetKg - barWeightKg) / 2);
+        const plates: number[] = [];
+        let rem = perSide;
+        for (const p of [25, 20, 15, 10, 5, 2.5, 1.25]) {
+          while (rem >= p - 0.01) {
+            plates.push(p);
+            rem -= p;
+          }
+        }
+        return (
+          <div className="card p-4 space-y-3 border-blue-500/30">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-blue-400 uppercase tracking-wider">
+                Plate Calculator (kg per side)
+              </span>
+              <div className="flex items-center gap-2 text-xs">
+                <label className="text-[var(--text-muted)]">Target:</label>
+                <input
+                  type="number"
+                  step="2.5"
+                  value={plateTargetKg}
+                  onChange={(e) => setPlateTargetKg(Number(e.target.value))}
+                  className="w-16 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] px-2 py-1 font-mono tabular-nums"
+                />
+                <label className="text-[var(--text-muted)]">Bar/Sled:</label>
+                <input
+                  type="number"
+                  step="5"
+                  value={barWeightKg}
+                  onChange={(e) => setBarWeightKg(Number(e.target.value))}
+                  className="w-16 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] px-2 py-1 font-mono tabular-nums"
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="text-[var(--text-muted)] mr-1">Each side ({perSide.toFixed(1)} kg):</span>
+              {plates.length > 0 ? (
+                plates.map((p, idx) => (
+                  <span key={idx} className="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 font-mono font-semibold">
+                    {p}kg
+                  </span>
+                ))
+              ) : (
+                <span className="text-[var(--text-muted)]">Bar/Sled only</span>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* HIIT Interval Timer */}
       {hiitOpen && (
@@ -435,6 +558,11 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
           const subId = def?.substitutions[0];
           const subDef = EXERCISES.find((e) => e.id === subId);
 
+          const bestEst1RM = Math.max(
+            0,
+            ...ex.sets.filter((s) => s.weightKg > 0 && s.reps > 0).map((s) => estimate1RM(s.weightKg, s.reps))
+          );
+
           return (
             <div
               key={`${ex.exerciseId}-${exIdx}`}
@@ -456,7 +584,10 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                   <div>
                     <h3 className="font-bold text-sm sm:text-base group-hover:text-emerald-400 transition-colors">{ex.exerciseName}</h3>
                     <div className="text-xs text-[var(--text-muted)]">
-                      {ex.primaryMuscle} {def ? `· ${def.repRange[0]}–${def.repRange[1]} reps · ${def.targetRIR} RIR` : ''}
+                      {ex.primaryMuscle} {def ? `· ${def.repRange[0]}–${def.repRange[1]} reps` : ''}
+                      {bestEst1RM > 0 && (
+                        <span className="ml-2 text-blue-400 font-mono">· Est 1RM {bestEst1RM}kg</span>
+                      )}
                     </div>
                   </div>
                 </button>

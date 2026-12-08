@@ -245,6 +245,15 @@ export function timeToMinutes(hhmm: string): number {
   return (h || 0) * 60 + (m || 0);
 }
 
+/**
+ * Epley (1985) estimated 1-Rep Max formula: weight * (1 + reps / 30).
+ */
+export function estimate1RM(weightKg: number, reps: number): number {
+  if (weightKg <= 0 || reps <= 0) return 0;
+  if (reps === 1) return Math.round(weightKg);
+  return Math.round(weightKg * (1 + reps / 30));
+}
+
 export function detectScheduleConflicts(blocks: RoutineBlock[]): string[] {
   const sorted = [...blocks].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
   const conflicts: string[] = [];
