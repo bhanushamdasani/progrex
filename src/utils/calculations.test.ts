@@ -1,0 +1,99 @@
+import { describe, it, expect } from 'vitest';
+import {
+  calculateNutritionTargets,
+  calculateReadiness,
+  computeWeightSeries,
+  detectScheduleConflicts,
+  getProgressionSuggestion
+} from './calculations';
+import { DEFAULT_PROFILE } from '../data/defaultData';
+import { WorkoutSession } from '../types';
+
+describe('AetherFit OS Core Calculations', () => {
+  it('calculates Mifflin-St Jeor BMR and sustainable fat-loss macros for baseline profile', () => {
+    const res = calculateNutritionTargets(DEFAULT_PROFILE);
+    // 10*110 + 6.25*183 - 5*23 + 5 = 1100 + 1143.75 - 115 + 5 = 2133.75 -> 2134
+    expect(res.bmr).toBe(2134);
+    expect(res.calorieTarget).toBeGreaterThanOrEqual(2200);
+    expect(res.calorieTarget).toBeLessThanOrEqual(2700);
+    expect(res.proteinGrams).toBeGreaterThanOrEqual(140);
+    expect(res.proteinGrams).toBeLessThanOrEqual(170);
+  });
+
+  it('computes 7-day moving average weight accurately', () => {
+    const series = computeWeightSeries({
+      '2026-12-01': { date: '2026-12-01', weightKg: 110.0, steps: 8000 },
+      '2026-12-02': { date: '2026-12-02', weightKg: 109.6, steps: 8500 },
+      '2026-12-03': { date: '2026-12-03', weightKg: 109.2, steps: 9000 }
+    });
+    expect(series).toHaveLength(3);
+    expect(series[2].avg7).toBe(109.6);
+  });
+
+  it('flags low recovery when split sleep is insufficient or joint pain is high', () => {
+    const low = calculateReadiness({
+      date: '2026-12-08',
+      bedtime: '23:30',
+      wakeTime: '03:00',
+      nightSleepHours: 3.5,
+      morningSecondSleepHours: 1.0,
+      napHours: 0,
+      sleepQuality: 2,
+      energyOnWaking: 2,
+      muscleSoreness: 4,
+      kneePain: 5,
+      elbowPain: 2,
+      caffeineCutoffMet: false,
+      notes: ''
+    });
+    expect(low.totalSleepHours).toBe(4.5);
+    expect(low.label).toBe('Low Recovery');
+  });
+
+  it('suggests weight increase only when top of rep range is met with low joint pain', () => {
+    const sessions: WorkoutSession[] = [
+      {
+        id: 'w1',
+        date: '2026-12-05',
+        dayName: 'Tuesday',
+        title: 'Lower',
+        startedAt: '2026-12-05T16:00:00Z',
+        completedAt: '2026-12-05T17:00:00Z',
+        status: 'completed',
+        durationSeconds: 3600,
+        totalVolumeKg: 2880,
+        prsAchieved: [],
+        readinessAtStart: 80,
+        exercises: [
+          {
+            exerciseId: 'leg-press',
+            exerciseName: 'Leg Press',
+            primaryMuscle: 'Quadriceps',
+            notes: '',
+            jointPainReported: 1,
+            sets: [
+              { id: '1', type: 'working', weightKg: 80, reps: 12, rir: 2, completed: true },
+              { id: '2', type: 'working', weightKg: 80, reps: 12, rir: 2, completed: true },
+              { id: '3', type: 'working', weightKg: 80, reps: 12, rir: 1, completed: true }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const inc = getProgressionSuggestion('leg-press', [10, 12], sessions, 82, 1);
+    expect(inc?.action).toBe('increase_weight');
+    expect(inc?.suggestedWeightKg).toBe(85);
+
+    const deload = getProgressionSuggestion('leg-press', [10, 12], sessions, 82, 5);
+    expect(deload?.action).toBe('deload');
+  });
+
+  it('detects overlapping schedule blocks', () => {
+    const conflicts = detectScheduleConflicts([
+      { id: '1', title: 'Study', category: 'study', startTime: '15:00', endTime: '16:30', completed: false },
+      { id: '2', title: 'Gym', category: 'gym', startTime: '16:00', endTime: '17:30', completed: false }
+    ]);
+    expect(conflicts).toHaveLength(1);
+  });
+});
