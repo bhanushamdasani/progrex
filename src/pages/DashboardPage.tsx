@@ -19,10 +19,7 @@ import {
   Droplets,
   Scale,
   Play,
-  Sunrise,
-  Dumbbell,
-  Utensils,
-  Moon
+  Sunrise
 } from 'lucide-react';
 
 interface Props {
@@ -78,6 +75,7 @@ export const DashboardPage: React.FC<Props> = ({
   );
   const clockedWake = state.wakeClockInByDate?.[today];
   const [editingWake, setEditingWake] = useState(!clockedWake);
+  const [showCompleted, setShowCompleted] = useState(false);
   const [wakeInput, setWakeInput] = useState<string>(
     clockedWake ?? `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
   );
@@ -303,102 +301,153 @@ export const DashboardPage: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* STRUCTURED / THINGS-INSPIRED TODAY'S FLOW TO-DO TIMELINE */}
-      <div className="card p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
-          <div>
-            <h2 className="text-base font-bold">Today’s Flow — What’s Next</h2>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              {doneCount} of {flowBlocks.length} completed · Caffeine cutoff {dynSchedule.caffeineCutoff} · Bedtime {dynSchedule.bedtime}
-            </p>
-          </div>
-          <div className="h-2 w-28 rounded-full bg-[var(--surface-muted)] overflow-hidden">
-            <div
-              className="h-full bg-[#C8F135] transition-all duration-300"
-              style={{ width: `${flowBlocks.length ? Math.round((doneCount / flowBlocks.length) * 100) : 0}%` }}
-            />
-          </div>
-        </div>
+      {/* MODERN "UP NEXT" HERO + CLEAN HAIRLINE CHECKLIST */}
+      {(() => {
+        const upNextBlock = flowBlocks.find((b) => b.id === upNextId);
+        const upcomingBlocks = flowBlocks.filter(
+          (b) => b.id !== upNextId && !isBlockAutoDone(b.title, b.category, b.completed)
+        );
+        const completedBlocks = flowBlocks.filter((b) =>
+          isBlockAutoDone(b.title, b.category, b.completed)
+        );
 
-        <div className="space-y-2">
-          {flowBlocks.map((block) => {
-            const done = isBlockAutoDone(block.title, block.category, block.completed);
-            const isUpNext = block.id === upNextId;
-            const mealMatch = getMatchingMealForBlock(block.title);
-            const isGym = block.category === 'gym';
-
+        const renderActionBtn = (block: typeof flowBlocks[number], primary = false) => {
+          const mealMatch = getMatchingMealForBlock(block.title);
+          const isGym = block.category === 'gym';
+          if (isGym) {
             return (
-              <div
-                key={block.id}
-                className={`rounded-xl px-3.5 py-3 border transition-all flex items-center justify-between gap-3 ${
-                  isUpNext
-                    ? 'bg-[var(--surface-elevated)] border-l-4 border-l-[#C8F135] border-[var(--border)]'
-                    : done
-                      ? 'bg-[var(--surface-elevated)]/35 border-transparent opacity-55'
-                      : 'bg-[var(--surface-elevated)] border-[var(--border)]'
+              <button
+                onClick={() => (state.activeSession ? onNavigate('active-workout') : onStartWorkout(dayOfWeek))}
+                className={`inline-flex items-center gap-1.5 rounded-xl font-bold px-3.5 py-2 text-xs shrink-0 ${
+                  primary ? 'bg-[#C8F135] text-black' : 'bg-[var(--surface-elevated)] text-[#C8F135]'
                 }`}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <Play className="w-3.5 h-3.5 fill-current" /> {state.activeSession ? 'Resume' : 'Start Gym'}
+              </button>
+            );
+          }
+          if (mealMatch) {
+            return (
+              <button
+                onClick={() => onApplyPlannedMeal(today, mealMatch)}
+                className={`rounded-xl font-bold px-3.5 py-2 text-xs shrink-0 ${
+                  primary ? 'bg-[#C8F135] text-black' : 'bg-[var(--surface-elevated)] text-[#FB923C]'
+                }`}
+              >
+                + Log Meal
+              </button>
+            );
+          }
+          return (
+            <button
+              onClick={() => onToggleBlock(block.id)}
+              className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] font-semibold px-3 py-1.5 text-xs shrink-0"
+            >
+              Done
+            </button>
+          );
+        };
+
+        const getCleanTitle = (block: typeof flowBlocks[number]) => {
+          const mealMatch = getMatchingMealForBlock(block.title);
+          if (mealMatch) return `${mealMatch.slot} — ${mealMatch.title}`;
+          if (block.category === 'gym') return todayPlan.title;
+          return block.title;
+        };
+
+        return (
+          <div className="space-y-3">
+            {/* UP NEXT HERO CARD */}
+            {upNextBlock && (
+              <div className="card p-4 sm:p-5 border-[#C8F135]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
                   <button
                     type="button"
-                    onClick={() => onToggleBlock(block.id)}
-                    className={`shrink-0 ${done ? 'text-[#C8F135]' : 'text-[var(--text-muted)] hover:text-[#C8F135]'}`}
-                    aria-label={`Mark ${block.title} done`}
+                    onClick={() => onToggleBlock(upNextBlock.id)}
+                    className="w-9 h-9 rounded-full border-2 border-[#C8F135] flex items-center justify-center text-[#C8F135] hover:bg-[#C8F135]/15 shrink-0"
+                    aria-label="Complete current task"
                   >
-                    {done ? <CheckCircle2 className="w-5 h-5" /> : <Circle className="w-5 h-5" />}
+                    <Circle className="w-4 h-4" />
                   </button>
-
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[#38BDF8] tabular-nums">
-                        {block.startTime}
-                      </span>
-                      {isUpNext && (
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#C8F135] text-black">
-                          Up Next
-                        </span>
-                      )}
-                      {isGym && <Dumbbell className="w-3.5 h-3.5 text-[#C8F135]" />}
-                      {mealMatch && <Utensils className="w-3.5 h-3.5 text-[#FB923C]" />}
-                      {block.category === 'sleep' && <Moon className="w-3.5 h-3.5 text-[#A78BFA]" />}
+                    <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#C8F135]">
+                      <span>Up Next</span>
+                      <span>·</span>
+                      <span className="font-mono">{upNextBlock.startTime}</span>
                     </div>
-                    <div className={`text-sm font-semibold truncate mt-0.5 ${done ? 'line-through' : ''}`}>
-                      {mealMatch ? `${mealMatch.slot}: ${mealMatch.title}` : isGym ? todayPlan.title : block.title}
+                    <div className="text-base font-bold truncate mt-0.5">
+                      {getCleanTitle(upNextBlock)}
                     </div>
                   </div>
                 </div>
-
-                {/* Direct 1-Tap Action Button Right on the Row */}
-                <div className="shrink-0">
-                  {isGym && !done && (
-                    <button
-                      onClick={() => (state.activeSession ? onNavigate('active-workout') : onStartWorkout(dayOfWeek))}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#C8F135] text-black font-bold px-3 py-1.5 text-xs"
-                    >
-                      <Play className="w-3.5 h-3.5 fill-current" /> {state.activeSession ? 'Resume' : 'Start'}
-                    </button>
-                  )}
-                  {mealMatch && !done && (
-                    <button
-                      onClick={() => onApplyPlannedMeal(today, mealMatch)}
-                      className="rounded-lg bg-[#FB923C]/15 hover:bg-[#FB923C]/25 text-[#FB923C] font-bold px-3 py-1.5 text-xs"
-                    >
-                      + Log Meal
-                    </button>
-                  )}
-                </div>
+                {renderActionBtn(upNextBlock, true)}
               </div>
-            );
-          })}
+            )}
 
-          {/* Final Bedtime Anchor */}
-          <div className="rounded-xl px-3.5 py-2.5 bg-[var(--surface-elevated)]/50 border border-[var(--border)] flex items-center gap-3 text-xs text-[var(--text-muted)]">
-            <Moon className="w-4 h-4 text-[#A78BFA] shrink-0" />
-            <span className="font-mono font-bold text-[var(--text)]">{dynSchedule.bedtime}</span>
-            <span>Target Lights Out · Protect 7+ hrs recovery sleep</span>
+            {/* CLEAN HAIRLINE UPCOMING LIST */}
+            <div className="card overflow-hidden">
+              <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    Schedule ({doneCount}/{flowBlocks.length})
+                  </span>
+                  <span className="text-[11px] font-mono text-[var(--text-muted)] hidden sm:inline">
+                    Bed {dynSchedule.bedtime} · Cutoff {dynSchedule.caffeineCutoff}
+                  </span>
+                </div>
+                {completedBlocks.length > 0 && (
+                  <button
+                    onClick={() => setShowCompleted(!showCompleted)}
+                    className="text-xs font-semibold text-[#C8F135] hover:underline"
+                  >
+                    {showCompleted ? 'Hide Done' : `Show Done (${completedBlocks.length})`}
+                  </button>
+                )}
+              </div>
+
+              <div className="divide-y divide-[var(--border)]">
+                {upcomingBlocks.map((block) => (
+                  <div key={block.id} className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-[var(--surface-elevated)]/40 transition-colors">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => onToggleBlock(block.id)}
+                        className="text-[var(--text-muted)] hover:text-[#C8F135] shrink-0"
+                        aria-label={`Mark ${block.title} done`}
+                      >
+                        <Circle className="w-4 h-4" />
+                      </button>
+                      <span className="font-mono text-xs font-semibold text-[#38BDF8] w-11 shrink-0 tabular-nums">
+                        {block.startTime}
+                      </span>
+                      <span className="text-sm font-medium truncate">
+                        {getCleanTitle(block)}
+                      </span>
+                    </div>
+                    {renderActionBtn(block, false)}
+                  </div>
+                ))}
+
+                {showCompleted &&
+                  completedBlocks.map((block) => (
+                    <div key={block.id} className="px-4 py-2.5 flex items-center gap-3 opacity-50">
+                      <button
+                        type="button"
+                        onClick={() => onToggleBlock(block.id)}
+                        className="text-[#C8F135] shrink-0"
+                        aria-label={`Unmark ${block.title}`}
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                      </button>
+                      <span className="font-mono text-xs w-11 shrink-0 tabular-nums">{block.startTime}</span>
+                      <span className="text-xs line-through truncate">{getCleanTitle(block)}</span>
+                    </div>
+                  ))}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        );
+      })()}
     </div>
   );
 };
