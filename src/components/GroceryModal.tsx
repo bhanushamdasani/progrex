@@ -184,7 +184,7 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
       <div className="w-full max-w-xl card p-5 space-y-4 max-h-[88vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#C8F135]/15 text-[#C8F135] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center">
               <ShoppingBag className="w-4 h-4" />
             </div>
             <div>
@@ -261,7 +261,7 @@ export const GroceryModal: React.FC<Props> = ({ open, selectedDay, allFoods, onC
                             {item.label}
                           </span>
                         </div>
-                        <span className="font-mono text-xs font-bold text-[#C8F135] shrink-0 tabular-nums">
+                        <span className="font-mono text-xs font-bold text-[var(--accent-text)] shrink-0 tabular-nums">
                           {formatQuantity(item)}
                         </span>
                       </button>

@@ -81,7 +81,7 @@ export const MinimalCelebration: React.FC<Props> = ({ visible, title, subtitle, 
             <Sparkles className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <div className="text-sm font-bold text-[#C8F135] truncate">{title}</div>
+            <div className="text-sm font-bold text-[var(--accent-text)] truncate">{title}</div>
             <div className="text-xs text-[var(--text-muted)] truncate mt-0.5">{subtitle}</div>
           </div>
         </div>

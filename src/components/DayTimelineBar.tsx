@@ -92,14 +92,14 @@ export const DayTimelineBar: React.FC<Props> = ({ schedule, currentMinutes }) =>
           </span>
           <span
             className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-              isPeakFocus ? 'bg-[#C8F135]/15 text-[#C8F135]' : 'bg-[#38BDF8]/15 text-[#38BDF8]'
+              isPeakFocus ? 'bg-[#C8F135]/15 text-[var(--accent-text)]' : 'bg-[#38BDF8]/15 text-[#38BDF8]'
             }`}
             title="Kleitman 90-min Ultradian Basic Rest-Activity Cycle"
           >
             {isPeakFocus ? 'Peak Focus Window' : '20m Recovery Dip'}
           </span>
         </div>
-        <span className="font-mono text-[11px] text-[#C8F135] font-semibold tabular-nums">
+        <span className="font-mono text-[11px] text-[var(--accent-text)] font-semibold tabular-nums">
           {minsToBed > 0 ? `${hrsLeft}h ${remMinLeft}m to bedtime` : 'Wind-down time'}
         </span>
       </div>
@@ -139,7 +139,7 @@ export const DayTimelineBar: React.FC<Props> = ({ schedule, currentMinutes }) =>
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border)]">
         <div className="flex items-center gap-3 text-[10px] font-mono text-[var(--text-muted)] tabular-nums">
           <span>Wake {schedule.wakeTime}</span>
-          <span className="text-[#C8F135]">Gym {schedule.gymStart}</span>
+          <span className="text-[var(--accent-text)]">Gym {schedule.gymStart}</span>
           <span className="text-[#A78BFA]">Bed {schedule.bedtime}</span>
         </div>
 

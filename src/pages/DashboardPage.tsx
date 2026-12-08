@@ -157,13 +157,13 @@ export const DashboardPage: React.FC<Props> = ({
             onClick={() => setEditingWake(true)}
             className="inline-flex items-center gap-2 rounded-full bg-[var(--surface)] border border-[var(--border)] px-3.5 py-2 text-xs self-start sm:self-auto hover:border-[#C8F135]/40"
           >
-            <Sunrise className="w-3.5 h-3.5 text-[#C8F135]" />
+            <Sunrise className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             <span className="font-mono font-semibold">Woke {clockedWake}</span>
             <span className="text-[var(--text-muted)]">· Tap to adjust</span>
           </button>
         ) : (
           <div className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-[var(--surface)] border border-[#C8F135]/50 p-2 self-start sm:self-auto">
-            <Sunrise className="w-4 h-4 text-[#C8F135] ml-1" />
+            <Sunrise className="w-4 h-4 text-[var(--accent-text)] ml-1" />
             <button
               onClick={() => {
                 setWakeInput('03:00');
@@ -278,7 +278,7 @@ export const DashboardPage: React.FC<Props> = ({
 
           <div className="card px-4 py-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs">
-              <Footprints className="w-4 h-4 text-[#C8F135]" />
+              <Footprints className="w-4 h-4 text-[var(--accent-text)]" />
               <span className="font-mono font-bold tabular-nums">{todaySteps.toLocaleString()}</span>
               <span className="text-[var(--text-muted)]">steps</span>
             </div>
@@ -320,7 +320,7 @@ export const DashboardPage: React.FC<Props> = ({
               <button
                 onClick={() => (state.activeSession ? onNavigate('active-workout') : onStartWorkout(dayOfWeek))}
                 className={`inline-flex items-center gap-1.5 rounded-xl font-bold px-3.5 py-2 text-xs shrink-0 ${
-                  primary ? 'bg-[#C8F135] text-black' : 'bg-[var(--surface-elevated)] text-[#C8F135]'
+                  primary ? 'bg-[#C8F135] text-black' : 'bg-[var(--surface-elevated)] text-[var(--accent-text)]'
                 }`}
               >
                 <Play className="w-3.5 h-3.5 fill-current" /> {state.activeSession ? 'Resume' : 'Start Gym'}

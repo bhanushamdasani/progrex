@@ -182,7 +182,7 @@ export const ProfileSettingsPage: React.FC<Props> = ({
                       setForm({ ...form, homeEquipment: next.length ? next : ['bodyweight'] });
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${
-                      active ? 'bg-[#C8F135]/15 border-[#C8F135] text-[#C8F135]' : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
+                      active ? 'bg-[var(--accent-soft)] border-[#C8F135] text-[var(--accent-text)]' : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
                     }`}
                   >
                     {heq.replace('_', ' / ')}

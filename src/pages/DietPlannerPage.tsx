@@ -291,14 +291,14 @@ export const DietPlannerPage: React.FC<Props> = ({
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] font-semibold px-3 py-2.5 text-xs sm:text-sm"
                 title="Generate 3-day or 7-day shopping list"
               >
-                <ShoppingCart className="w-4 h-4 text-[#C8F135]" /> Grocery
+                <ShoppingCart className="w-4 h-4 text-[var(--accent-text)]" /> Grocery
               </button>
               <button
                 onClick={handleShareDayPlan}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] font-semibold px-3.5 py-2.5 text-xs sm:text-sm"
                 title="Share meal list & quantities (WhatsApp / Copy)"
               >
-                <Share2 className="w-4 h-4 text-[#C8F135]" /> Share Plan
+                <Share2 className="w-4 h-4 text-[var(--accent-text)]" /> Share Plan
               </button>
               <button
                 onClick={() => {
@@ -322,7 +322,7 @@ export const DietPlannerPage: React.FC<Props> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] text-[var(--text)]">
-                        <Clock className="w-3 h-3 text-[#C8F135]" /> {dynSchedule.mealTimes[meal.slot] ?? meal.time}
+                        <Clock className="w-3 h-3 text-[var(--accent-text)]" /> {dynSchedule.mealTimes[meal.slot] ?? meal.time}
                       </span>
                       <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                         {meal.slot}
@@ -331,14 +331,14 @@ export const DietPlannerPage: React.FC<Props> = ({
 
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
-                        {macros.kcal} kcal · <strong className="text-[#C8F135]">{macros.protein}g P</strong>
+                        {macros.kcal} kcal · <strong className="text-[var(--accent-text)]">{macros.protein}g P</strong>
                       </span>
                       <button
                         onClick={() => openRecipeAndCalorieSearch(aiPrompt)}
                         title="Search Google (AI Overview + all recipe & calorie references)"
                         className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] text-xs font-semibold px-2.5 py-1.5"
                       >
-                        <Sparkles className="w-3 h-3 text-[#C8F135]" /> Recipe &amp; Info <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" />
+                        <Sparkles className="w-3 h-3 text-[var(--accent-text)]" /> Recipe &amp; Info <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" />
                       </button>
                       <button
                         onClick={() => {
@@ -569,7 +569,7 @@ export const DietPlannerPage: React.FC<Props> = ({
                     <td className="p-3 text-right">
                       <button
                         onClick={() => openRecipeAndCalorieSearch(`${f.name} nutrition calories protein weight loss benefits`)}
-                        className="inline-flex items-center gap-1 text-[#C8F135] hover:underline font-medium"
+                        className="inline-flex items-center gap-1 text-[var(--accent-text)] hover:underline font-medium"
                       >
                         Search <ExternalLink className="w-3 h-3" />
                       </button>
