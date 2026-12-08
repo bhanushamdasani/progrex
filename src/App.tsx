@@ -85,7 +85,7 @@ export function App() {
   if (!state) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] text-[var(--text-muted)] text-sm">
-        Loading AetherFit...
+        Loading PROGREX...
       </div>
     );
   }
@@ -322,8 +322,10 @@ export function App() {
       <header className="sticky top-0 z-30 bg-[var(--bg)]/85 backdrop-blur-xl border-b border-[var(--border)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <button onClick={() => navigate('dashboard')} className="flex items-center gap-2.5 text-left">
-            <img src="/icon.svg" alt="AetherFit" className="w-7 h-7" />
-            <span className="font-bold text-sm tracking-tight">AetherFit</span>
+            <img src="/icon.svg" alt="PROGREX" className="w-7 h-7 rounded-lg" />
+            <span className="font-display font-extrabold text-sm tracking-wider">
+              PROGRE<span className="text-[#C8F135]">X</span>
+            </span>
           </button>
 
           {/* Desktop 5 Core Tabs */}

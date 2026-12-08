@@ -7,10 +7,10 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'progrex-logo.png'],
       manifest: {
-        name: 'AetherFit — Personal Training & Nutrition',
-        short_name: 'AetherFit',
+        name: 'PROGREX — Personal Training & Nutrition',
+        short_name: 'PROGREX',
         description: 'Minimalist personal gym tracker, Indian vegetarian diet planner, sleep & weight PWA.',
         theme_color: '#050507',
         background_color: '#050507',
@@ -23,6 +23,12 @@ export default defineConfig({
             sizes: 'any',
             type: 'image/svg+xml',
             purpose: 'any maskable'
+          },
+          {
+            src: 'progrex-logo.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any'
           }
         ]
       },
