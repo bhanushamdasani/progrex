@@ -28,6 +28,21 @@ export const WelcomeOnboarding: React.FC<Props> = ({
 }) => {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [form, setForm] = useState<UserProfile>(initialProfile);
+  const [selectedGoals, setSelectedGoals] = useState<UserProfile['goal'][]>([initialProfile.goal]);
+
+  const toggleGoal = (id: UserProfile['goal']) => {
+    haptic('tap');
+    const exists = selectedGoals.includes(id);
+    const next = exists ? selectedGoals.filter((g) => g !== id) : [...selectedGoals, id];
+    const resolved = next.length > 0 ? next : [id];
+    setSelectedGoals(resolved);
+    const primaryGoal: UserProfile['goal'] = resolved.includes('fat_loss_recomp')
+      ? 'fat_loss_recomp'
+      : resolved.includes('muscle_gain')
+      ? 'muscle_gain'
+      : 'maintenance';
+    setForm({ ...form, goal: primaryGoal });
+  };
 
   const bmi = useMemo(() => {
     const h = Math.max(1.2, form.heightCm / 100);
@@ -339,31 +354,39 @@ export const WelcomeOnboarding: React.FC<Props> = ({
               <div className="space-y-4">
                 <h1 className="text-xl font-bold tracking-tight">Goal &amp; daily schedule</h1>
 
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'fat_loss_recomp' as const, label: 'Fat Loss' },
-                    { id: 'muscle_gain' as const, label: 'Lean Gain' },
-                    { id: 'maintenance' as const, label: 'Stamina' }
-                  ].map((g) => {
-                    const active = form.goal === g.id;
-                    return (
-                      <button
-                        type="button"
-                        key={g.id}
-                        onClick={() => {
-                          haptic('tap');
-                          setForm({ ...form, goal: g.id });
-                        }}
-                        className={`py-2.5 px-2 rounded-xl border text-xs font-semibold transition-colors ${
-                          active
-                            ? 'bg-[#C8F135] text-black border-[#C8F135]'
-                            : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
-                        }`}
-                      >
-                        {g.label}
-                      </button>
-                    );
-                  })}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-[var(--text-muted)]">
+                      Goals <span className="opacity-75">(select all that apply)</span>
+                    </span>
+                    <span className="font-mono font-semibold text-[var(--accent-text)]">
+                      {selectedGoals.length} selected
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: 'fat_loss_recomp' as const, label: 'Fat Loss' },
+                      { id: 'muscle_gain' as const, label: 'Lean Gain' },
+                      { id: 'maintenance' as const, label: 'Stamina' }
+                    ].map((g) => {
+                      const active = selectedGoals.includes(g.id);
+                      return (
+                        <button
+                          type="button"
+                          key={g.id}
+                          onClick={() => toggleGoal(g.id)}
+                          className={`py-2.5 px-2 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
+                            active
+                              ? 'bg-[#C8F135] text-black border-[#C8F135]'
+                              : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                          }`}
+                        >
+                          {active && <Check className="w-3 h-3 shrink-0" />}
+                          {g.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
