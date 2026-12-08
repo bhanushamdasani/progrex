@@ -33,7 +33,7 @@ function getDb() {
 export function createInitialAppState(): AppState {
   const today = getTodayISO();
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     theme: 'dark',
     profile: DEFAULT_PROFILE,
     workoutPlan: DEFAULT_WORKOUT_PLAN,
@@ -67,8 +67,10 @@ export function createInitialAppState(): AppState {
 function migrateState(stored: AppState): AppState {
   const base = createInitialAppState();
   const merged = { ...base, ...stored };
-  if ((stored.schemaVersion ?? 1) < 4) {
-    merged.schemaVersion = 4;
+  const needsPlanUpgrade =
+    (stored.schemaVersion ?? 1) < 5 || !merged.workoutPlan?.[0]?.title?.startsWith('Warrior');
+  if (needsPlanUpgrade) {
+    merged.schemaVersion = 5;
     merged.workoutPlan = DEFAULT_WORKOUT_PLAN;
     merged.profile = { ...merged.profile, onboardingCompleted: true };
   }

@@ -31,6 +31,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
   const [selectedDay, setSelectedDay] = useState<number>((new Date().getDay() + 6) % 7);
   const [visualEx, setVisualEx] = useState<Exercise | null>(null);
   const [showScience, setShowScience] = useState(false);
+  const [syncedToast, setSyncedToast] = useState(false);
 
   const plan = state.workoutPlan[selectedDay] ?? state.workoutPlan[0];
   const jointAlert = state.profile.kneePainLevel >= 4 || state.profile.elbowPainLevel >= 4;
@@ -59,11 +60,15 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={onResetToSciencePlan}
+            onClick={() => {
+              onResetToSciencePlan();
+              setSyncedToast(true);
+              setTimeout(() => setSyncedToast(false), 2000);
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface-elevated)] border border-[var(--border)] px-3 py-2 text-xs font-medium text-[var(--text-muted)]"
-            title="Sync latest plan"
+            title="Sync latest Warrior plan"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Sync Plan
+            <RefreshCw className="w-3.5 h-3.5" /> {syncedToast ? 'Synced!' : 'Sync Plan'}
           </button>
           <button
             onClick={() => onStartWorkout(selectedDay)}
