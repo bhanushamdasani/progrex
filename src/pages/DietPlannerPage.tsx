@@ -18,7 +18,9 @@ import {
   Sparkles,
   ExternalLink,
   Utensils,
-  Share2
+  Share2,
+  ShoppingCart,
+  X
 } from 'lucide-react';
 
 interface Props {
@@ -52,6 +54,8 @@ export const DietPlannerPage: React.FC<Props> = ({
   const [tab, setTab] = useState<'weekly' | 'log' | 'db'>('weekly');
   const [selectedDay, setSelectedDay] = useState<number>(todayIdx);
   const [toast, setToast] = useState<string | null>(null);
+  const [groceryOpen, setGroceryOpen] = useState(false);
+  const [groceryDays, setGroceryDays] = useState<3 | 7>(7);
 
   const targets = calculateNutritionTargets(state.profile);
   const dayLog = state.nutritionLogs[today] ?? {
@@ -275,6 +279,16 @@ export const DietPlannerPage: React.FC<Props> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                onClick={() => {
+                  haptic('tap');
+                  setGroceryOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] font-semibold px-3 py-2.5 text-xs sm:text-sm"
+                title="Generate 3-day or 7-day shopping list"
+              >
+                <ShoppingCart className="w-4 h-4 text-[#C8F135]" /> Grocery
+              </button>
               <button
                 onClick={handleShareDayPlan}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] font-semibold px-3.5 py-2.5 text-xs sm:text-sm"
@@ -563,6 +577,100 @@ export const DietPlannerPage: React.FC<Props> = ({
           </div>
         </div>
       )}
+
+      {/* Grocery List Modal */}
+      {groceryOpen && (() => {
+        const slice =
+          groceryDays === 7
+            ? WEEKLY_DIET_PLAN
+            : Array.from({ length: 3 }, (_, i) => WEEKLY_DIET_PLAN[(selectedDay + i) % 7]);
+        const agg: Record<string, { name: string; totalGrams: number; state: string; costINR: number }> = {};
+        slice.forEach((day) => {
+          day.meals.forEach((meal) => {
+            meal.items.forEach((item) => {
+              const food = allFoods.find((f) => f.id === item.foodId);
+              if (!food) return;
+              const ratio = item.grams / food.servingSize;
+              if (!agg[food.id]) {
+                agg[food.id] = {
+                  name: food.name,
+                  totalGrams: 0,
+                  state: food.state === 'raw_dry' ? 'raw/dry' : 'ready',
+                  costINR: 0
+                };
+              }
+              agg[food.id].totalGrams += item.grams;
+              agg[food.id].costINR += Math.round(food.costINR * ratio);
+            });
+          });
+        });
+        const itemsList = Object.values(agg).sort((a, b) => b.totalGrams - a.totalGrams);
+        const totalCost = itemsList.reduce((acc, i) => acc + i.costINR, 0);
+
+        const shareGrocery = async () => {
+          const text = [
+            `🛒 *PROGREX ${groceryDays}-Day Vegetarian Grocery List* (Est. ₹${totalCost})`,
+            '',
+            ...itemsList.map((i) => `• ${i.name}: ${i.totalGrams}g/ml`)
+          ].join('\n');
+          if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+            try {
+              await navigator.share({ title: `${groceryDays}-Day Grocery List`, text });
+              return;
+            } catch {
+              // fallback to clipboard
+            }
+          }
+          await navigator.clipboard.writeText(text);
+          showToast(`Copied ${groceryDays}-day grocery list!`);
+        };
+
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4" onClick={() => setGroceryOpen(false)}>
+            <div className="w-full max-w-lg card p-5 space-y-4 max-h-[85vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+              <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+                <div>
+                  <h3 className="font-bold text-base">Indian Vegetarian Grocery List</h3>
+                  <p className="text-xs text-[var(--text-muted)]">Est. Total: ₹{totalCost}</p>
+                </div>
+                <button onClick={() => setGroceryOpen(false)} className="p-1.5 rounded-lg bg-[var(--surface-elevated)]">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex gap-2">
+                {([3, 7] as const).map((d) => (
+                  <button
+                    key={d}
+                    onClick={() => setGroceryDays(d)}
+                    className={`flex-1 py-2 rounded-xl text-xs font-bold ${
+                      groceryDays === d ? 'bg-[#C8F135] text-black' : 'bg-[var(--surface-elevated)] text-[var(--text-muted)]'
+                    }`}
+                  >
+                    {d === 3 ? 'Next 3 Days' : 'Full 7 Days'}
+                  </button>
+                ))}
+              </div>
+
+              <div className="overflow-y-auto space-y-1.5 pr-1 flex-1">
+                {itemsList.map((i) => (
+                  <div key={i.name} className="card-elevated px-3 py-2 flex items-center justify-between text-xs">
+                    <span className="font-medium truncate pr-2">{i.name}</span>
+                    <span className="font-mono font-semibold text-[#C8F135] shrink-0 tabular-nums">{i.totalGrams}g/ml</span>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                onClick={shareGrocery}
+                className="w-full rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold py-2.5 text-sm inline-flex items-center justify-center gap-2"
+              >
+                <Share2 className="w-4 h-4" /> Share / Copy Grocery List
+              </button>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

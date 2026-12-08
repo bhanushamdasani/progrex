@@ -36,6 +36,26 @@ export default defineConfig({
             type: 'image/svg+xml',
             purpose: 'any'
           }
+        ],
+        shortcuts: [
+          {
+            name: 'Start Workout',
+            short_name: 'Workout',
+            url: '/?tab=workout',
+            icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }]
+          },
+          {
+            name: "Today's Diet",
+            short_name: 'Diet',
+            url: '/?tab=diet',
+            icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }]
+          },
+          {
+            name: 'Log Weight',
+            short_name: 'Weight',
+            url: '/?tab=weight',
+            icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }]
+          }
         ]
       },
       workbox: {

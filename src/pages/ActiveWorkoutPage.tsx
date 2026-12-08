@@ -35,6 +35,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
   onStartToday
 }) => {
   const session = state.activeSession;
+  const [restEndAt, setRestEndAt] = useState<number | null>(null);
   const [restRemaining, setRestRemaining] = useState<number>(0);
   const [summarySession, setSummarySession] = useState<WorkoutSession | null>(null);
   const [visualEx, setVisualEx] = useState<Exercise | null>(null);
@@ -119,20 +120,29 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
     return () => clearInterval(interval);
   }, [session?.id, session?.status, session?.durationSeconds]);
 
-  // Rest countdown timer with audio + haptic cue
+  // Timestamp-accurate rest countdown timer (immune to background throttling)
   useEffect(() => {
-    if (restRemaining <= 0) return;
-    const t = setInterval(() => {
-      setRestRemaining((prev) => {
-        if (prev === 1) {
-          haptic('success');
-          playTimerChime('rest_done');
-        }
-        return Math.max(0, prev - 1);
-      });
-    }, 1000);
-    return () => clearInterval(t);
-  }, [restRemaining]);
+    if (!restEndAt) {
+      setRestRemaining(0);
+      return;
+    }
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((restEndAt - Date.now()) / 1000));
+      setRestRemaining(left);
+      if (left <= 0) {
+        setRestEndAt(null);
+        haptic('success');
+        playTimerChime('rest_done');
+      }
+    };
+    tick();
+    const t = setInterval(tick, 250);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', tick);
+    };
+  }, [restEndAt]);
 
   if (summarySession) {
     const totalSets = summarySession.exercises.reduce(
@@ -227,7 +237,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
     });
     if (patch.completed === true) {
       haptic('tap');
-      setRestRemaining(autoRestSeconds);
+      setRestEndAt(Date.now() + autoRestSeconds * 1000);
     }
     onUpdateSession({
       ...session,
@@ -457,13 +467,13 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
           </div>
           <div className="flex gap-2">
             <button
-              onClick={() => setRestRemaining((r) => r + 15)}
+              onClick={() => setRestEndAt((prev) => (prev ?? Date.now()) + 15000)}
               className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-300"
             >
               +15s
             </button>
             <button
-              onClick={() => setRestRemaining(0)}
+              onClick={() => setRestEndAt(null)}
               className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200"
             >
               Skip

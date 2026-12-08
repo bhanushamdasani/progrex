@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   AppState,
   BodyMetricLog,
@@ -22,8 +22,13 @@ import { WorkoutPlannerPage } from './pages/WorkoutPlannerPage';
 import { ActiveWorkoutPage } from './pages/ActiveWorkoutPage';
 import { DietPlannerPage } from './pages/DietPlannerPage';
 import { SleepRecoveryPage } from './pages/SleepRecoveryPage';
-import { AnalyticsPage } from './pages/AnalyticsPage';
-import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
+
+const AnalyticsPage = lazy(() =>
+  import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage }))
+);
+const ProfileSettingsPage = lazy(() =>
+  import('./pages/ProfileSettingsPage').then((m) => ({ default: m.ProfileSettingsPage }))
+);
 
 import {
   Home,
@@ -50,9 +55,19 @@ const CORE_TABS: { id: PageId; label: string; icon: React.ComponentType<{ classN
   { id: 'analytics', label: 'Weight', icon: Scale }
 ];
 
+function getInitialTabFromUrl(): PageId {
+  if (typeof window === 'undefined') return 'dashboard';
+  const tab = new URLSearchParams(window.location.search).get('tab');
+  if (tab === 'workout') return 'workout-planner';
+  if (tab === 'diet') return 'diet-planner';
+  if (tab === 'sleep') return 'sleep-recovery';
+  if (tab === 'weight') return 'analytics';
+  return 'dashboard';
+}
+
 export function App() {
   const [state, setState] = useState<AppState | null>(null);
-  const [page, setPage] = useState<PageId>('dashboard');
+  const [page, setPage] = useState<PageId>(getInitialTabFromUrl);
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
@@ -390,8 +405,9 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 pb-24 md:pb-12">
+      <main className="flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-12">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+          <Suspense fallback={<div className="py-12 text-center text-xs text-[var(--text-muted)]">Loading...</div>}>
           {page === 'dashboard' && (
             <DashboardPage
               state={state}
@@ -464,11 +480,12 @@ export function App() {
               onImportState={(newState: AppState) => setState(newState)}
             />
           )}
+          </Suspense>
         </div>
       </main>
 
       {/* Mobile 5 Core Tabs */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)]/95 backdrop-blur-xl border-t border-[var(--border)] flex justify-around py-2 px-1">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)]/95 backdrop-blur-xl border-t border-[var(--border)] flex justify-around pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] px-1">
         {CORE_TABS.map((t) => {
           const Icon = t.icon;
           const active = t.id === 'workout-planner' ? isWorkoutTab : page === t.id;
