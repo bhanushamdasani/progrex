@@ -9,11 +9,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'AetherFit OS — Personal Fitness & Performance',
+        name: 'AetherFit — Personal Training & Nutrition',
         short_name: 'AetherFit',
-        description: 'Evidence-based personal fitness, Indian vegetarian nutrition, sleep, study & body transformation OS.',
-        theme_color: '#0B0F17',
-        background_color: '#0B0F17',
+        description: 'Minimalist personal gym tracker, Indian vegetarian diet planner, sleep & weight PWA.',
+        theme_color: '#050507',
+        background_color: '#050507',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: '/',
@@ -29,6 +29,17 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [
+          {
+            urlPattern: /\/media\/.*\.gif$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'exercise-gifs-cache',
+              expiration: {
+                maxEntries: 200,
+                maxAgeSeconds: 60 * 60 * 24 * 30
+              }
+            }
+          },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
             handler: 'CacheFirst',
