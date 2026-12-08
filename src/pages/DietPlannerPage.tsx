@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AppState, FoodItem, LoggedFoodEntry, MealSlot } from '../types';
 import { INDIAN_VEG_FOODS } from '../data/foods';
 import { WEEKLY_DIET_PLAN, PlannedMeal } from '../data/weeklyDietPlan';
-import { calculateNutritionTargets, sumNutritionDay } from '../utils/calculations';
+import { calculateNutritionTargets, generateDynamicScheduleForWakeTime, sumNutritionDay } from '../utils/calculations';
 import { haptic } from '../utils/haptics';
 import { GroceryModal } from '../components/GroceryModal';
 import { getTodayISO } from '../data/defaultData';
@@ -57,6 +57,10 @@ export const DietPlannerPage: React.FC<Props> = ({
   const [groceryOpen, setGroceryOpen] = useState(false);
 
   const targets = calculateNutritionTargets(state.profile);
+  const dynSchedule = generateDynamicScheduleForWakeTime(
+    state.wakeClockInByDate?.[today] ?? state.profile.wakeTime,
+    state.profile
+  );
   const dayLog = state.nutritionLogs[today] ?? {
     date: today,
     meals: { Breakfast: [], Lunch: [], 'Pre-Workout': [], 'Post-Workout': [], Dinner: [], Snacks: [] },
@@ -317,7 +321,7 @@ export const DietPlannerPage: React.FC<Props> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] text-[var(--text)]">
-                        <Clock className="w-3 h-3 text-[#C8F135]" /> {meal.time}
+                        <Clock className="w-3 h-3 text-[#C8F135]" /> {dynSchedule.mealTimes[meal.slot] ?? meal.time}
                       </span>
                       <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                         {meal.slot}

@@ -6,6 +6,7 @@ import {
   calculateNutritionTargets,
   calculateReadiness,
   computeWeightSeries,
+  generateDynamicScheduleForWakeTime,
   sumNutritionDay,
   timeToMinutes
 } from '../utils/calculations';
@@ -25,7 +26,8 @@ import {
   SlidersHorizontal,
   Zap,
   Utensils,
-  Plus
+  Plus,
+  Sunrise
 } from 'lucide-react';
 
 interface Props {
@@ -36,6 +38,7 @@ interface Props {
   onQuickAddSteps: (delta: number) => void;
   onQuickAddWater: (deltaLiters: number) => void;
   onApplyPlannedMeal: (date: string, meal: PlannedMeal) => void;
+  onClockInWake: (wakeHHMM: string) => void;
 }
 
 export const DashboardPage: React.FC<Props> = ({
@@ -45,7 +48,8 @@ export const DashboardPage: React.FC<Props> = ({
   onQuickLogWeight,
   onQuickAddSteps,
   onQuickAddWater,
-  onApplyPlannedMeal
+  onApplyPlannedMeal,
+  onClockInWake
 }) => {
   const today = getTodayISO();
   const now = new Date();
@@ -80,6 +84,11 @@ export const DashboardPage: React.FC<Props> = ({
   const [weightInput, setWeightInput] = useState<string>(
     String(todayMetric?.weightKg ?? state.profile.weightKg)
   );
+  const clockedWake = state.wakeClockInByDate?.[today];
+  const [wakeInput, setWakeInput] = useState<string>(
+    clockedWake ?? `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+  );
+  const dynSchedule = generateDynamicScheduleForWakeTime(clockedWake ?? state.profile.wakeTime, state.profile);
 
   const trainingPercent = todayWorkoutDone
     ? 100
@@ -142,6 +151,43 @@ export const DashboardPage: React.FC<Props> = ({
               {todayPlan.isRecoveryDay ? 'Log Recovery' : `Start ${todayPlan.dayName}`}
             </button>
           )}
+        </div>
+      </div>
+
+      {/* Daily Wake Clock-In (Auto-Syncs Meals, Gym, Cutoff & Sleep) */}
+      <div className="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-[#C8F135]/15 text-[#C8F135] flex items-center justify-center shrink-0">
+            <Sunrise className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="text-xs font-bold flex items-center gap-2">
+              <span>Daily Wake Clock-In</span>
+              {clockedWake && (
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#C8F135]/15 text-[#C8F135] font-mono">
+                  Synced {clockedWake}
+                </span>
+              )}
+            </div>
+            <div className="text-[11px] text-[var(--text-muted)] mt-0.5 tabular-nums">
+              Gym {dynSchedule.gymStart} · Dinner {dynSchedule.mealTimes.Dinner} · Caffeine Cutoff {dynSchedule.caffeineCutoff} · Bed {dynSchedule.bedtime}
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <input
+            type="time"
+            value={wakeInput}
+            onChange={(e) => setWakeInput(e.target.value)}
+            className="rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] px-2.5 py-1.5 text-xs font-mono"
+            aria-label="Wake up time"
+          />
+          <button
+            onClick={() => onClockInWake(wakeInput)}
+            className="rounded-lg bg-[#C8F135] hover:opacity-90 text-black font-bold px-3.5 py-1.5 text-xs"
+          >
+            {clockedWake ? 'Update Wake' : 'Clock In'}
+          </button>
         </div>
       </div>
 
@@ -322,7 +368,7 @@ export const DashboardPage: React.FC<Props> = ({
               <div key={meal.slot} className="card-elevated p-3 flex flex-col justify-between gap-2">
                 <div>
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-mono text-blue-400 font-semibold">{meal.time}</span>
+                    <span className="font-mono text-blue-400 font-semibold">{dynSchedule.mealTimes[meal.slot] ?? meal.time}</span>
                     <span className="text-[var(--text-muted)] uppercase">{meal.slot}</span>
                   </div>
                   <div className="text-xs font-semibold mt-1 line-clamp-2">{meal.title}</div>

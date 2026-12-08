@@ -293,6 +293,7 @@ export interface AppState {
   nutritionLogs: Record<string, DailyNutritionLog>;
   savedMeals: SavedMealTemplate[];
   routineBlocksByDate: Record<string, RoutineBlock[]>;
+  wakeClockInByDate?: Record<string, string>;
   studyLogs: StudySessionLog[];
   sleepLogs: Record<string, SleepRecoveryLog>;
   bodyMetrics: Record<string, BodyMetricLog>;

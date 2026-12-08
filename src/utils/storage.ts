@@ -57,6 +57,7 @@ export function createInitialAppState(): AppState {
     routineBlocksByDate: {
       [today]: DEFAULT_ROUTINE_BLOCKS
     },
+    wakeClockInByDate: {},
     studyLogs: [],
     sleepLogs: createInitialTodaySleep(),
     bodyMetrics: createInitialTodayMetrics(DEFAULT_PROFILE),

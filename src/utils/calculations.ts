@@ -254,6 +254,112 @@ export function estimate1RM(weightKg: number, reps: number): number {
   return Math.round(weightKg * (1 + reps / 30));
 }
 
+function minutesToHHMM(totalMin: number): string {
+  const wrapped = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+  const h = Math.floor(wrapped / 60);
+  const m = wrapped % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+export interface DynamicDayPlan {
+  wakeTime: string;
+  mealTimes: Record<'Breakfast' | 'Lunch' | 'Pre-Workout' | 'Post-Workout' | 'Dinner' | 'Snacks', string>;
+  gymStart: string;
+  gymEnd: string;
+  bedtime: string;
+  caffeineCutoff: string;
+  blocks: RoutineBlock[];
+}
+
+/**
+ * Dynamically adapts the entire day's meals, gym window, caffeine cutoff, and bedtime
+ * based on today's actual Wake Clock-In time (e.g. 03:00 AM vs 10:00 AM).
+ */
+export function generateDynamicScheduleForWakeTime(
+  wakeHHMM: string,
+  profile: UserProfile
+): DynamicDayPlan {
+  const wakeMin = timeToMinutes(wakeHHMM);
+  const isEarlySpiritual = wakeMin < 330; // Before 5:30 AM (e.g. 3:00 AM routine)
+
+  if (isEarlySpiritual) {
+    const breakfastMin = wakeMin + 330; // ~08:30 AM if 03:00 wake
+    const lunchMin = breakfastMin + 240; // ~12:30 PM
+    const gymMin = Math.max(lunchMin + 180, timeToMinutes(profile.gymTime)); // ~16:00
+    const preMin = gymMin - 45;
+    const postMin = gymMin + 95;
+    const dinnerMin = Math.max(postMin + 120, timeToMinutes(profile.fixedCommitmentEnd));
+    const bedMin = Math.min(timeToMinutes(profile.bedtimeTarget), wakeMin + 1140); // ~22:00
+    const cafCutoff = bedMin - 540; // 9h before bed
+
+    const blocks: RoutineBlock[] = [
+      { id: 'dyn-1', title: 'Wake, Hydrate (500 ml) & Prayer / Spiritual Routine', category: 'prayer', startTime: wakeHHMM, endTime: minutesToHHMM(wakeMin + 180), completed: true },
+      { id: 'dyn-2', title: 'Second Sleep Block (90m full cycle)', category: 'sleep', startTime: minutesToHHMM(wakeMin + 180), endTime: minutesToHHMM(wakeMin + 270), completed: false },
+      { id: 'dyn-3', title: 'Breakfast (High-Protein)', category: 'meal', startTime: minutesToHHMM(breakfastMin), endTime: minutesToHHMM(breakfastMin + 45), completed: false },
+      { id: 'dyn-4', title: 'Lunch + 15-Min Walk', category: 'meal', startTime: minutesToHHMM(lunchMin), endTime: minutesToHHMM(lunchMin + 45), completed: false },
+      { id: 'dyn-5', title: 'Pre-Workout Fuel (Caffeine-Free)', category: 'meal', startTime: minutesToHHMM(preMin), endTime: minutesToHHMM(gymMin), completed: false },
+      { id: 'dyn-6', title: 'PROGREX Gym Session (Strength + HIIT)', category: 'gym', startTime: minutesToHHMM(gymMin), endTime: minutesToHHMM(gymMin + 75), completed: false },
+      { id: 'dyn-7', title: 'Post-Workout Protein', category: 'meal', startTime: minutesToHHMM(postMin), endTime: minutesToHHMM(postMin + 30), completed: false },
+      { id: 'dyn-8', title: 'Fixed Evening Commitment', category: 'commitment', startTime: profile.fixedCommitmentStart, endTime: profile.fixedCommitmentEnd, completed: false },
+      { id: 'dyn-9', title: 'Dinner + Light Walk', category: 'meal', startTime: minutesToHHMM(dinnerMin), endTime: minutesToHHMM(dinnerMin + 30), completed: false }
+    ];
+
+    return {
+      wakeTime: wakeHHMM,
+      mealTimes: {
+        Breakfast: minutesToHHMM(breakfastMin),
+        Lunch: minutesToHHMM(lunchMin),
+        'Pre-Workout': minutesToHHMM(preMin),
+        'Post-Workout': minutesToHHMM(postMin),
+        Dinner: minutesToHHMM(dinnerMin),
+        Snacks: minutesToHHMM(preMin)
+      },
+      gymStart: minutesToHHMM(gymMin),
+      gymEnd: minutesToHHMM(gymMin + 75),
+      bedtime: minutesToHHMM(bedMin),
+      caffeineCutoff: minutesToHHMM(cafCutoff),
+      blocks
+    };
+  }
+
+  // Late / Standard Wake-Up (e.g. 07:00 AM - 11:00 AM): shift meals & gym cleanly
+  const breakfastMin = wakeMin + 30;
+  const lunchMin = wakeMin + 240; // +4h
+  const gymMin = Math.max(lunchMin + 150, wakeMin + 390); // +6.5h after waking
+  const preMin = gymMin - 45;
+  const postMin = gymMin + 85;
+  const dinnerMin = Math.max(postMin + 90, wakeMin + 600);
+  const bedMin = wakeMin + 930; // ~15.5h awake -> 8.5h sleep window
+  const cafCutoff = bedMin - 540;
+
+  const blocks: RoutineBlock[] = [
+    { id: 'dyn-1', title: 'Wake Up & Hydrate (500 ml)', category: 'walk', startTime: wakeHHMM, endTime: minutesToHHMM(breakfastMin), completed: true },
+    { id: 'dyn-2', title: 'Breakfast (High-Protein)', category: 'meal', startTime: minutesToHHMM(breakfastMin), endTime: minutesToHHMM(breakfastMin + 30), completed: false },
+    { id: 'dyn-3', title: 'Lunch + 15-Min Walk', category: 'meal', startTime: minutesToHHMM(lunchMin), endTime: minutesToHHMM(lunchMin + 45), completed: false },
+    { id: 'dyn-4', title: 'Pre-Workout Fuel', category: 'meal', startTime: minutesToHHMM(preMin), endTime: minutesToHHMM(gymMin), completed: false },
+    { id: 'dyn-5', title: 'PROGREX Gym Session (Strength + HIIT)', category: 'gym', startTime: minutesToHHMM(gymMin), endTime: minutesToHHMM(gymMin + 75), completed: false },
+    { id: 'dyn-6', title: 'Post-Workout Protein', category: 'meal', startTime: minutesToHHMM(postMin), endTime: minutesToHHMM(postMin + 30), completed: false },
+    { id: 'dyn-7', title: 'Dinner + Light Walk', category: 'meal', startTime: minutesToHHMM(dinnerMin), endTime: minutesToHHMM(dinnerMin + 30), completed: false }
+  ];
+
+  return {
+    wakeTime: wakeHHMM,
+    mealTimes: {
+      Breakfast: minutesToHHMM(breakfastMin),
+      Lunch: minutesToHHMM(lunchMin),
+      'Pre-Workout': minutesToHHMM(preMin),
+      'Post-Workout': minutesToHHMM(postMin),
+      Dinner: minutesToHHMM(dinnerMin),
+      Snacks: minutesToHHMM(preMin)
+    },
+    gymStart: minutesToHHMM(gymMin),
+    gymEnd: minutesToHHMM(gymMin + 75),
+    bedtime: minutesToHHMM(bedMin),
+    caffeineCutoff: minutesToHHMM(cafCutoff),
+    blocks
+  };
+}
+
 export function detectScheduleConflicts(blocks: RoutineBlock[]): string[] {
   const sorted = [...blocks].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
   const conflicts: string[] = [];

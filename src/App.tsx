@@ -14,7 +14,7 @@ import { haptic } from './utils/haptics';
 import { EXERCISES } from './data/exercises';
 import { INDIAN_VEG_FOODS } from './data/foods';
 import { PlannedMeal } from './data/weeklyDietPlan';
-import { calculateReadiness } from './utils/calculations';
+import { calculateReadiness, generateDynamicScheduleForWakeTime } from './utils/calculations';
 import { DEFAULT_WORKOUT_PLAN, getTodayISO } from './data/defaultData';
 
 import { DashboardPage } from './pages/DashboardPage';
@@ -329,6 +329,18 @@ export function App() {
     });
   };
 
+  const handleClockInWake = (wakeHHMM: string) => {
+    haptic('success');
+    const today = getTodayISO();
+    const dyn = generateDynamicScheduleForWakeTime(wakeHHMM, state.profile);
+    updateState((prev) => ({
+      ...prev,
+      profile: { ...prev.profile, wakeTime: wakeHHMM, gymTime: dyn.gymStart, bedtimeTarget: dyn.bedtime },
+      wakeClockInByDate: { ...(prev.wakeClockInByDate ?? {}), [today]: wakeHHMM },
+      routineBlocksByDate: { ...prev.routineBlocksByDate, [today]: dyn.blocks }
+    }));
+  };
+
   const isWorkoutTab = page === 'workout-planner' || page === 'active-workout';
 
   return (
@@ -417,6 +429,7 @@ export function App() {
               onQuickAddSteps={handleQuickSteps}
               onQuickAddWater={(d) => handleAddWater(getTodayISO(), d)}
               onApplyPlannedMeal={(date, meal) => handleApplyPlannedMeals(date, [meal])}
+              onClockInWake={handleClockInWake}
             />
           )}
           {page === 'workout-planner' && (

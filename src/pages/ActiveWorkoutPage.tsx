@@ -5,6 +5,7 @@ import { calculateReadiness, getProgressionSuggestion } from '../utils/calculati
 import { haptic } from '../utils/haptics';
 import { playTimerChime } from '../utils/audioCue';
 import { ExerciseVisualModal } from '../components/ExerciseVisualModal';
+import { MinimalCelebration } from '../components/MinimalCelebration';
 import { getTodayISO } from '../data/defaultData';
 import {
   Check,
@@ -39,6 +40,7 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
   const [restRemaining, setRestRemaining] = useState<number>(0);
   const [summarySession, setSummarySession] = useState<WorkoutSession | null>(null);
   const [visualEx, setVisualEx] = useState<Exercise | null>(null);
+  const [celebration, setCelebration] = useState<{ title: string; subtitle: string } | null>(null);
 
   // Screen Wake Lock ("Keep Screen Awake" during workout)
   const [wakeLockActive, setWakeLockActive] = useState(false);
@@ -238,6 +240,25 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
     if (patch.completed === true) {
       haptic('tap');
       setRestEndAt(Date.now() + autoRestSeconds * 1000);
+
+      // Check if all sets of this exercise are now completed
+      const updatedEx = nextExercises[exIdx];
+      if (updatedEx && updatedEx.sets.every((s) => s.completed)) {
+        haptic('success');
+        const nextEx = nextExercises[exIdx + 1];
+        const nextDef = nextEx ? EXERCISES.find((e) => e.id === nextEx.exerciseId) : null;
+        setCelebration(
+          nextEx
+            ? {
+                title: `${updatedEx.exerciseName.split('(')[0].trim()} Crushed!`,
+                subtitle: `Next: ${nextEx.exerciseName} — ${nextDef?.setup ?? 'Controlled form'}`
+              }
+            : {
+                title: 'All Exercises Complete!',
+                subtitle: 'Tap Finish at the top to save your Warrior session & PRs.'
+              }
+        );
+      }
     }
     onUpdateSession({
       ...session,
@@ -672,6 +693,12 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
       </div>
 
       <ExerciseVisualModal exercise={visualEx} onClose={() => setVisualEx(null)} />
+      <MinimalCelebration
+        visible={!!celebration}
+        title={celebration?.title ?? ''}
+        subtitle={celebration?.subtitle ?? ''}
+        onDismiss={() => setCelebration(null)}
+      />
     </div>
   );
 };

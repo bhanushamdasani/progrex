@@ -4,6 +4,7 @@ import {
   calculateReadiness,
   computeWeightSeries,
   detectScheduleConflicts,
+  generateDynamicScheduleForWakeTime,
   getProgressionSuggestion
 } from './calculations';
 import { DEFAULT_PROFILE } from '../data/defaultData';
@@ -95,5 +96,16 @@ describe('AetherFit OS Core Calculations', () => {
       { id: '2', title: 'Gym', category: 'gym', startTime: '16:00', endTime: '17:30', completed: false }
     ]);
     expect(conflicts).toHaveLength(1);
+  });
+
+  it('adapts full daily schedule dynamically for 03:00 vs 10:00 wake clock-in', () => {
+    const early = generateDynamicScheduleForWakeTime('03:00', DEFAULT_PROFILE);
+    expect(early.mealTimes.Breakfast).toBe('08:30');
+    expect(early.gymStart).toBe('16:00');
+
+    const late = generateDynamicScheduleForWakeTime('10:00', DEFAULT_PROFILE);
+    expect(late.mealTimes.Breakfast).toBe('10:30');
+    expect(late.gymStart).toBe('16:30');
+    expect(late.mealTimes.Dinner).toBe('20:00');
   });
 });
