@@ -382,6 +382,9 @@ export const DashboardPage: React.FC<Props> = ({
                     <div className="text-base font-bold truncate mt-0.5">
                       {getCleanTitle(upNextBlock)}
                     </div>
+                    <div className="text-[11px] text-[var(--text-muted)] truncate mt-0.5">
+                      If {upNextBlock.startTime} → execute immediately (no willpower needed)
+                    </div>
                   </div>
                 </div>
                 {renderActionBtn(upNextBlock, true)}
