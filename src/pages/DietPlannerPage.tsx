@@ -172,8 +172,9 @@ export const DietPlannerPage: React.FC<Props> = ({
         });
         showToast(`Shared ${activeDayPlan.dayName} diet plan!`);
         return;
-      } catch {
-        // User cancelled or share unsupported; fall back to clipboard
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        // Share unsupported; fall back to clipboard
       }
     }
 
@@ -181,7 +182,7 @@ export const DietPlannerPage: React.FC<Props> = ({
       await navigator.clipboard.writeText(text);
       showToast(`Copied ${activeDayPlan.dayName} diet plan! Paste directly in WhatsApp.`);
     } catch {
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      window.location.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
     }
   };
 
@@ -234,22 +235,22 @@ export const DietPlannerPage: React.FC<Props> = ({
       {/* TAB 1: ZERO-REPEAT 7-DAY INDIAN VEGETARIAN MENU */}
       {tab === 'weekly' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-2 pb-1.5 -mx-1 px-1 md:grid md:grid-cols-7 md:overflow-visible">
             {WEEKLY_DIET_PLAN.map((d) => {
               const active = selectedDay === d.dayIndex;
               return (
                 <button
                   key={d.dayIndex}
                   onClick={() => setSelectedDay(d.dayIndex)}
-                  className={`text-left rounded-xl px-3 py-2.5 border transition-colors ${active
-                    ? 'bg-emerald-500/15 border-emerald-500 text-[var(--text)]'
+                  className={`snap-start shrink-0 min-w-[116px] md:min-w-0 text-left rounded-xl px-3 py-2.5 border transition-colors ${active
+                    ? 'bg-[var(--accent-soft)] border-[#C8F135] text-[var(--text)]'
                     : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)] hover:border-slate-500/40'
                     }`}
                 >
-                  <div className="text-xs font-bold flex items-center justify-between">
+                  <div className="text-xs font-bold flex items-center justify-between gap-1">
                     <span>{d.dayName.slice(0, 3)}</span>
                     {d.dayIndex === todayIdx && (
-                      <span className="text-[10px] text-emerald-400 font-semibold">TODAY</span>
+                      <span className="text-[9px] text-[var(--accent-text)] font-bold uppercase">Today</span>
                     )}
                   </div>
                   <div className="text-[11px] text-[var(--text-muted)] truncate mt-0.5">

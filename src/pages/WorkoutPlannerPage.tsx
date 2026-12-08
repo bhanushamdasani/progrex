@@ -31,7 +31,8 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
   onSwapExercise,
   onResetToSciencePlan
 }) => {
-  const [selectedDay, setSelectedDay] = useState<number>((new Date().getDay() + 6) % 7);
+  const todayIdx = (new Date().getDay() + 6) % 7;
+  const [selectedDay, setSelectedDay] = useState<number>(todayIdx);
   const [visualEx, setVisualEx] = useState<Exercise | null>(null);
   const [showScience, setShowScience] = useState(false);
   const [syncedToast, setSyncedToast] = useState(false);
@@ -94,24 +95,30 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Minimal Mon-Sun Selector */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
+      {/* Swipeable Mon-Sun Slider on Mobile, 7-Col Grid on Desktop */}
+      <div className="flex overflow-x-auto snap-x snap-mandatory gap-2 pb-1.5 -mx-1 px-1 md:grid md:grid-cols-7 md:overflow-visible">
         {state.workoutPlan.map((d) => {
           const active = selectedDay === d.dayIndex;
+          const isToday = d.dayIndex === todayIdx;
           const hasHiit = d.blocks.some((b) => b.exercises.some((e) => e.exerciseId.startsWith('hiit-')));
           return (
             <button
               key={d.dayIndex}
               onClick={() => setSelectedDay(d.dayIndex)}
-              className={`text-left rounded-xl px-3 py-2.5 border transition-colors ${
+              className={`snap-start shrink-0 min-w-[116px] md:min-w-0 text-left rounded-xl px-3 py-2.5 border transition-colors ${
                 active
                   ? 'bg-[var(--accent-soft)] border-[#C8F135] text-[var(--text)]'
                   : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)] hover:border-slate-500/40'
               }`}
             >
-              <div className="flex items-center justify-between text-xs font-bold">
+              <div className="flex items-center justify-between text-xs font-bold gap-1">
                 <span>{d.dayName.slice(0, 3)}</span>
-                {hasHiit && <Flame className="w-3.5 h-3.5 text-amber-400" />}
+                <div className="flex items-center gap-1">
+                  {isToday && (
+                    <span className="text-[9px] font-bold text-[var(--accent-text)] uppercase">Today</span>
+                  )}
+                  {hasHiit && <Flame className="w-3.5 h-3.5 text-amber-400" />}
+                </div>
               </div>
               <div className="text-[11px] truncate mt-0.5 text-[var(--text)]">
                 {d.isRecoveryDay ? 'Recovery' : d.focus.split(',')[0]}
