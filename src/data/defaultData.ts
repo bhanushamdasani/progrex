@@ -211,7 +211,7 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
     blocks: [
       {
         id: 'thu-b1',
-        title: 'Circuit A: Upper Strength-Hypertrophy (4 Rounds, 60s rest)',
+        title: 'Phase 1: Upper Strength-Hypertrophy (4 Rounds, 60s rest)',
         mode: 'circuit',
         restSeconds: 60,
         exercises: [
@@ -222,7 +222,7 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
       },
       {
         id: 'thu-b2',
-        title: 'Circuit B: Cable Pump & Arm Density (3 Rounds, 45s rest)',
+        title: 'Phase 2: Cable Pump & Arm Density (3 Rounds, 45s rest)',
         mode: 'circuit',
         restSeconds: 45,
         exercises: [
@@ -258,7 +258,7 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
     blocks: [
       {
         id: 'fri-b1',
-        title: 'Circuit A: Lower + Back Power Loop (4 Rounds, 60s rest)',
+        title: 'Phase 1: Lower + Back Power Loop (4 Rounds, 60s rest)',
         mode: 'circuit',
         restSeconds: 60,
         exercises: [
@@ -270,12 +270,20 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
       },
       {
         id: 'fri-b2',
-        title: 'Circuit B: Core, Calves & 10-Round HIIT Bike',
+        title: 'Phase 2: Core & Calves Density (3–4 Rounds, 45s rest)',
         mode: 'circuit',
         restSeconds: 45,
         exercises: [
           { exerciseId: 'dead-bug-plank', sets: 3, repRange: [10, 12], targetRIR: 2 },
-          { exerciseId: 'standing-calf-raise', sets: 4, repRange: [12, 15], targetRIR: 2 },
+          { exerciseId: 'standing-calf-raise', sets: 4, repRange: [12, 15], targetRIR: 2 }
+        ]
+      },
+      {
+        id: 'fri-b3',
+        title: 'Phase 3: 10-Round HIIT Bike Finisher',
+        mode: 'straight',
+        restSeconds: 60,
+        exercises: [
           { exerciseId: 'hiit-stationary-cycle', sets: 10, repRange: [30, 30], targetRIR: 1 }
         ]
       }
@@ -295,7 +303,7 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
     blocks: [
       {
         id: 'sat-b1',
-        title: '6-Station Full-Body Warrior Gauntlet (3–4 Rounds, 60s rest)',
+        title: 'Phase 1: 6-Station Full-Body Warrior Gauntlet (3–4 Rounds, 60s rest)',
         mode: 'circuit',
         restSeconds: 60,
         exercises: [
@@ -314,6 +322,15 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
         restSeconds: 0,
         exercises: [
           { exerciseId: 'incline-treadmill-walk', sets: 1, repRange: [25, 25], targetRIR: 3 }
+        ]
+      },
+      {
+        id: 'sat-b3',
+        title: 'Phase 3: Full-Body Joint Mobility Cooldown',
+        mode: 'straight',
+        restSeconds: 30,
+        exercises: [
+          { exerciseId: 'joint-mobility-flow', sets: 2, repRange: [8, 10], targetRIR: 4 }
         ]
       }
     ]

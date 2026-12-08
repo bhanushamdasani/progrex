@@ -163,13 +163,17 @@ describe('AetherFit OS Core Calculations', () => {
     expect(mixPlan[0].title).toContain('Gym Day 1');
     expect(mixPlan[4].title).toContain('Home Day 5');
 
-    // Every Mon-Sat training day across Gym, Home, and Mix lasts 60-90 min (1 to 1.5 hr)
+    // Every Mon-Sat training day across Gym, Home, and Mix lasts 60-90 min and has Phase 1, Phase 2, and Phase 3
     [DEFAULT_PROFILE, { ...DEFAULT_PROFILE, trainingMode: 'home' as const }, { ...DEFAULT_PROFILE, trainingMode: 'mix' as const }].forEach(
       (prof) => {
         const plan = generateWorkoutPlanForProfile(prof);
         plan.slice(0, 6).forEach((day) => {
           expect(day.estimatedDurationMin).toBeGreaterThanOrEqual(60);
           expect(day.estimatedDurationMin).toBeLessThanOrEqual(90);
+          expect(day.blocks).toHaveLength(3);
+          expect(day.blocks[0].title).toContain('Phase 1:');
+          expect(day.blocks[1].title).toContain('Phase 2:');
+          expect(day.blocks[2].title).toContain('Phase 3:');
         });
       }
     );

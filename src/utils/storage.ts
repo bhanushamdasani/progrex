@@ -1,14 +1,7 @@
 import { openDB, IDBPDatabase } from 'idb';
 import { AppState } from '../types';
-import {
-  DEFAULT_PROFILE,
-  DEFAULT_WORKOUT_PLAN,
-  DEFAULT_ROUTINE_BLOCKS,
-  DEFAULT_SAVED_MEALS,
-  createInitialTodayMetrics,
-  createInitialTodaySleep,
-  getTodayISO
-} from '../data/defaultData';
+import { DEFAULT_PROFILE, DEFAULT_WORKOUT_PLAN, DEFAULT_ROUTINE_BLOCKS, DEFAULT_SAVED_MEALS, createInitialTodayMetrics, createInitialTodaySleep, getTodayISO } from '../data/defaultData';
+import { generateWorkoutPlanForProfile } from './planGenerator';
 
 const DB_NAME = 'aetherfit-os-db';
 const STORE_NAME = 'app_state';
@@ -33,7 +26,7 @@ function getDb() {
 export function createInitialAppState(): AppState {
   const today = getTodayISO();
   return {
-    schemaVersion: 6,
+    schemaVersion: 7,
     theme: 'dark',
     profile: { ...DEFAULT_PROFILE, onboardingCompleted: false },
     workoutPlan: DEFAULT_WORKOUT_PLAN,
@@ -73,13 +66,13 @@ function migrateState(stored: AppState): AppState {
     profile: { ...base.profile, ...(stored.profile ?? {}) }
   };
   const needsPlanUpgrade =
-    (stored.schemaVersion ?? 1) < 6 || !merged.workoutPlan?.[0]?.title;
+    (stored.schemaVersion ?? 1) < 7 || !merged.workoutPlan?.[0]?.title;
   if (needsPlanUpgrade) {
-    merged.schemaVersion = 6;
-    if (!stored.workoutPlan?.[0]?.title?.startsWith('Warrior') && merged.profile.trainingMode === 'gym') {
-      merged.workoutPlan = DEFAULT_WORKOUT_PLAN;
+    merged.schemaVersion = 7;
+    merged.workoutPlan = generateWorkoutPlanForProfile(merged.profile);
+    if ((stored.schemaVersion ?? 1) < 6) {
+      merged.profile.onboardingCompleted = true;
     }
-    merged.profile.onboardingCompleted = true;
   }
   return merged;
 }

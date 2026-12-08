@@ -296,6 +296,13 @@ export function generateWorkoutPlanForProfile(profile: UserProfile): WorkoutDayP
           mode: 'straight',
           restSeconds: 0,
           exercises: [{ exerciseId: 'home-step-cardio', sets: 1, repRange: [25, 25], targetRIR: 3 }]
+        },
+        {
+          id: 'h-sat-3',
+          title: 'Phase 3: Full-Body Joint Mobility Cooldown',
+          mode: 'straight',
+          restSeconds: 30,
+          exercises: [{ exerciseId: 'joint-mobility-flow', sets: 2, repRange: [8, 10], targetRIR: 4 }]
         }
       ]
     },
