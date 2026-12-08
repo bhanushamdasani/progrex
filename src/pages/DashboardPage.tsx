@@ -154,39 +154,62 @@ export const DashboardPage: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Daily Wake Clock-In (Auto-Syncs Meals, Gym, Cutoff & Sleep) */}
-      <div className="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Daily Wake Clock-In MVP Hub */}
+      <div className={`card p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${!clockedWake ? 'border-[#C8F135]/50' : ''}`}>
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[#C8F135]/15 text-[#C8F135] flex items-center justify-center shrink-0">
-            <Sunrise className="w-4 h-4" />
+          <div className="w-10 h-10 rounded-xl bg-[#C8F135]/15 text-[#C8F135] flex items-center justify-center shrink-0">
+            <Sunrise className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-xs font-bold flex items-center gap-2">
+            <div className="text-xs font-bold flex flex-wrap items-center gap-2">
               <span>Daily Wake Clock-In</span>
-              {clockedWake && (
+              {clockedWake ? (
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#C8F135]/15 text-[#C8F135] font-mono">
                   Synced {clockedWake}
+                </span>
+              ) : (
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-semibold">
+                  Clock in to sync today
                 </span>
               )}
             </div>
             <div className="text-[11px] text-[var(--text-muted)] mt-0.5 tabular-nums">
-              Gym {dynSchedule.gymStart} · Dinner {dynSchedule.mealTimes.Dinner} · Caffeine Cutoff {dynSchedule.caffeineCutoff} · Bed {dynSchedule.bedtime}
+              Breakfast {dynSchedule.mealTimes.Breakfast} · Gym {dynSchedule.gymStart} · Dinner {dynSchedule.mealTimes.Dinner} · Bed {dynSchedule.bedtime}
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button
+            onClick={() => {
+              setWakeInput('03:00');
+              onClockInWake('03:00');
+            }}
+            className="rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] px-2.5 py-1.5 text-[11px] font-mono font-semibold"
+          >
+            03:00
+          </button>
+          <button
+            onClick={() => {
+              const nowStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+              setWakeInput(nowStr);
+              onClockInWake(nowStr);
+            }}
+            className="rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] px-2.5 py-1.5 text-[11px] font-semibold"
+          >
+            Now
+          </button>
           <input
             type="time"
             value={wakeInput}
             onChange={(e) => setWakeInput(e.target.value)}
-            className="rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] px-2.5 py-1.5 text-xs font-mono"
+            className="rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] px-2 py-1.5 text-xs font-mono"
             aria-label="Wake up time"
           />
           <button
             onClick={() => onClockInWake(wakeInput)}
             className="rounded-lg bg-[#C8F135] hover:opacity-90 text-black font-bold px-3.5 py-1.5 text-xs"
           >
-            {clockedWake ? 'Update Wake' : 'Clock In'}
+            {clockedWake ? 'Update' : 'Clock In'}
           </button>
         </div>
       </div>

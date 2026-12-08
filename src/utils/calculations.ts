@@ -322,14 +322,18 @@ export function generateDynamicScheduleForWakeTime(
     };
   }
 
-  // Late / Standard Wake-Up (e.g. 07:00 AM - 11:00 AM): shift meals & gym cleanly
+  // Late / Standard Wake-Up (e.g. 05:30 AM - 11:00 AM): shift meals & gym cleanly while respecting preferred gymTime
   const breakfastMin = wakeMin + 30;
   const lunchMin = wakeMin + 240; // +4h
-  const gymMin = Math.max(lunchMin + 150, wakeMin + 390); // +6.5h after waking
+  const preferredGymMin = timeToMinutes(profile.gymTime);
+  const gymMin =
+    preferredGymMin >= lunchMin + 120 && preferredGymMin <= wakeMin + 660
+      ? preferredGymMin
+      : Math.max(lunchMin + 150, wakeMin + 390);
   const preMin = gymMin - 45;
   const postMin = gymMin + 85;
   const dinnerMin = Math.max(postMin + 90, wakeMin + 600);
-  const bedMin = wakeMin + 930; // ~15.5h awake -> 8.5h sleep window
+  const bedMin = Math.min(wakeMin + 960, Math.max(dinnerMin + 90, wakeMin + 930));
   const cafCutoff = bedMin - 540;
 
   const blocks: RoutineBlock[] = [

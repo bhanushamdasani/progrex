@@ -105,7 +105,7 @@ describe('AetherFit OS Core Calculations', () => {
 
     const late = generateDynamicScheduleForWakeTime('10:00', DEFAULT_PROFILE);
     expect(late.mealTimes.Breakfast).toBe('10:30');
-    expect(late.gymStart).toBe('16:30');
+    expect(late.gymStart).toBe('16:00');
     expect(late.mealTimes.Dinner).toBe('20:00');
   });
 });

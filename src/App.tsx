@@ -14,7 +14,7 @@ import { haptic } from './utils/haptics';
 import { EXERCISES } from './data/exercises';
 import { INDIAN_VEG_FOODS } from './data/foods';
 import { PlannedMeal } from './data/weeklyDietPlan';
-import { calculateReadiness, generateDynamicScheduleForWakeTime } from './utils/calculations';
+import { calculateReadiness, generateDynamicScheduleForWakeTime, timeToMinutes } from './utils/calculations';
 import { DEFAULT_WORKOUT_PLAN, getTodayISO } from './data/defaultData';
 
 import { DashboardPage } from './pages/DashboardPage';
@@ -333,12 +333,39 @@ export function App() {
     haptic('success');
     const today = getTodayISO();
     const dyn = generateDynamicScheduleForWakeTime(wakeHHMM, state.profile);
-    updateState((prev) => ({
-      ...prev,
-      profile: { ...prev.profile, wakeTime: wakeHHMM, gymTime: dyn.gymStart, bedtimeTarget: dyn.bedtime },
-      wakeClockInByDate: { ...(prev.wakeClockInByDate ?? {}), [today]: wakeHHMM },
-      routineBlocksByDate: { ...prev.routineBlocksByDate, [today]: dyn.blocks }
-    }));
+    updateState((prev) => {
+      const existingSleep = prev.sleepLogs[today];
+      const bedStr = existingSleep?.bedtime ?? prev.profile.bedtimeTarget;
+      const bedMin = timeToMinutes(bedStr);
+      const wakeMin = timeToMinutes(wakeHHMM);
+      const rawDiffMin = wakeMin >= bedMin ? wakeMin - bedMin : 1440 - bedMin + wakeMin;
+      const computedNightSleep = Number(Math.min(11, Math.max(2, rawDiffMin / 60)).toFixed(2));
+      const isEarly = wakeMin < 330;
+
+      const updatedSleep: SleepRecoveryLog = {
+        date: today,
+        bedtime: bedStr,
+        wakeTime: wakeHHMM,
+        nightSleepHours: computedNightSleep,
+        morningSecondSleepHours: isEarly ? (existingSleep?.morningSecondSleepHours ?? 1.5) : 0,
+        napHours: existingSleep?.napHours ?? 0,
+        sleepQuality: existingSleep?.sleepQuality ?? 4,
+        energyOnWaking: existingSleep?.energyOnWaking ?? 4,
+        muscleSoreness: existingSleep?.muscleSoreness ?? 2,
+        kneePain: existingSleep?.kneePain ?? prev.profile.kneePainLevel,
+        elbowPain: existingSleep?.elbowPain ?? prev.profile.elbowPainLevel,
+        caffeineCutoffMet: existingSleep?.caffeineCutoffMet ?? true,
+        notes: `Synced from ${wakeHHMM} Wake Clock-In`
+      };
+
+      return {
+        ...prev,
+        profile: { ...prev.profile, wakeTime: wakeHHMM, gymTime: dyn.gymStart, bedtimeTarget: dyn.bedtime },
+        wakeClockInByDate: { ...(prev.wakeClockInByDate ?? {}), [today]: wakeHHMM },
+        routineBlocksByDate: { ...prev.routineBlocksByDate, [today]: dyn.blocks },
+        sleepLogs: { ...prev.sleepLogs, [today]: updatedSleep }
+      };
+    });
   };
 
   const isWorkoutTab = page === 'workout-planner' || page === 'active-workout';

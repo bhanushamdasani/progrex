@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AppState, SleepRecoveryLog } from '../types';
-import { calculateReadiness } from '../utils/calculations';
+import { calculateReadiness, generateDynamicScheduleForWakeTime } from '../utils/calculations';
 import { getTodayISO } from '../data/defaultData';
 import { Moon, ShieldAlert, CheckCircle2, Coffee } from 'lucide-react';
 
@@ -29,6 +29,15 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
 
   const [form, setForm] = useState<SleepRecoveryLog>(initial);
   const [savedToast, setSavedToast] = useState(false);
+
+  const clockedWake = state.wakeClockInByDate?.[today];
+  const dynSchedule = generateDynamicScheduleForWakeTime(clockedWake ?? state.profile.wakeTime, state.profile);
+
+  useEffect(() => {
+    if (state.sleepLogs[today]) {
+      setForm(state.sleepLogs[today]);
+    }
+  }, [state.sleepLogs[today]]);
 
   const readiness = calculateReadiness(form);
 
@@ -167,7 +176,7 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
             className="accent-emerald-500"
           />
           <Coffee className="w-4 h-4 text-amber-400" />
-          Avoided caffeine after 12:30 PM (Drake et al., 2013: caffeine within 6h of bed cuts sleep &gt;1h)
+          Avoided caffeine after {dynSchedule.caffeineCutoff} (Target Bedtime: {dynSchedule.bedtime} · Drake et al., 2013)
         </label>
 
         <button type="submit" className="rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold px-5 py-2.5 text-sm">

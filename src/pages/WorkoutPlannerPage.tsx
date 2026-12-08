@@ -3,6 +3,8 @@ import { AppState, Exercise, MuscleGroup } from '../types';
 import { EXERCISES } from '../data/exercises';
 import { RESEARCH_SOURCES } from '../data/research';
 import { ExerciseVisualModal } from '../components/ExerciseVisualModal';
+import { generateDynamicScheduleForWakeTime } from '../utils/calculations';
+import { getTodayISO } from '../data/defaultData';
 import {
   Play,
   RefreshCw,
@@ -12,7 +14,8 @@ import {
   ChevronUp,
   Flame,
   BookMarked,
-  ExternalLink
+  ExternalLink,
+  Clock
 } from 'lucide-react';
 
 interface Props {
@@ -35,6 +38,9 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
 
   const plan = state.workoutPlan[selectedDay] ?? state.workoutPlan[0];
   const jointAlert = state.profile.kneePainLevel >= 4 || state.profile.elbowPainLevel >= 4;
+  const today = getTodayISO();
+  const clockedWake = state.wakeClockInByDate?.[today];
+  const dynSchedule = generateDynamicScheduleForWakeTime(clockedWake ?? state.profile.wakeTime, state.profile);
 
   const weeklyVolume: Partial<Record<MuscleGroup, number>> = {};
   state.workoutPlan.forEach((day) => {
@@ -120,6 +126,14 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
       <div className="card p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
           <div>
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[#C8F135]/15 text-[#C8F135]">
+                <Clock className="w-3 h-3" /> Gym {dynSchedule.gymStart}–{dynSchedule.gymEnd}
+              </span>
+              <span className="text-[11px] font-mono text-[var(--text-muted)]">
+                Pre-Workout Meal: {dynSchedule.mealTimes['Pre-Workout']}
+              </span>
+            </div>
             <h2 className="text-lg font-bold">{plan.title}</h2>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
               {plan.warmUp}
