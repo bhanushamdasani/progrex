@@ -1043,7 +1043,7 @@ export const EXERCISES: Exercise[] = [
     harderVariation: 'Feet elevated on chair (Wall Pike)',
     substitutions: ['shoulder-press-machine', 'db-lateral-raise'],
     svgType: 'press',
-    gifUrl: '/media/0685-oLrKqDH.gif'
+    gifUrl: '/media/3294-A9qxk2F.gif'
   },
   {
     id: 'home-decline-pushup',
@@ -1072,7 +1072,7 @@ export const EXERCISES: Exercise[] = [
     harderVariation: '2-second pause at bottom',
     substitutions: ['home-pushup', 'chest-press-machine'],
     svgType: 'press',
-    gifUrl: '/media/0685-oLrKqDH.gif'
+    gifUrl: '/media/3294-A9qxk2F.gif'
   },
   {
     id: 'home-doorway-pullup',
@@ -1101,7 +1101,7 @@ export const EXERCISES: Exercise[] = [
     harderVariation: 'Pause 1s at top',
     substitutions: ['lat-pulldown', 'home-towel-row'],
     svgType: 'pull',
-    gifUrl: '/media/0001-2gPfomN.gif'
+    gifUrl: '/media/0017-kiJ4Z2K.gif'
   },
   {
     id: 'home-band-row',
@@ -1130,7 +1130,7 @@ export const EXERCISES: Exercise[] = [
     harderVariation: 'Double-loop band or 2s squeeze',
     substitutions: ['seated-cable-row', 'home-towel-row'],
     svgType: 'pull',
-    gifUrl: '/media/0158-7saC5zz.gif'
+    gifUrl: '/media/3158-tig3PXb.gif'
   },
   {
     id: 'home-band-chest-press',
@@ -1159,7 +1159,7 @@ export const EXERCISES: Exercise[] = [
     harderVariation: '1.5-second squeeze at lockout',
     substitutions: ['home-pushup', 'cable-chest-press'],
     svgType: 'press',
-    gifUrl: '/media/0158-7saC5zz.gif'
+    gifUrl: '/media/0577-T0yTjgW.gif'
   },
   {
     id: 'home-reverse-lunge',
@@ -1188,7 +1188,7 @@ export const EXERCISES: Exercise[] = [
     harderVariation: 'Hold dumbbells at sides',
     substitutions: ['home-half-squat', 'leg-press'],
     svgType: 'legs',
-    gifUrl: '/media/1409-qKBpF7I.gif'
+    gifUrl: '/media/3221-ia6kIIl.gif'
   },
   {
     id: 'home-bulgarian-split-squat',
@@ -1217,7 +1217,7 @@ export const EXERCISES: Exercise[] = [
     harderVariation: 'Hold dumbbells or add 2s pause',
     substitutions: ['home-reverse-lunge', 'leg-press'],
     svgType: 'legs',
-    gifUrl: '/media/0409-1kB3Wmk.gif'
+    gifUrl: '/media/3221-ia6kIIl.gif'
   },
   {
     id: 'home-superman-ytw',
@@ -1246,7 +1246,7 @@ export const EXERCISES: Exercise[] = [
     harderVariation: 'Hold 3 seconds at top',
     substitutions: ['cable-face-pull', 'home-towel-row'],
     svgType: 'pull',
-    gifUrl: '/media/0313-slDvUAU.gif'
+    gifUrl: '/media/1714-2Ryn564.gif'
   },
   {
     id: 'home-single-leg-bridge',
@@ -1275,6 +1275,6 @@ export const EXERCISES: Exercise[] = [
     harderVariation: 'Foot elevated on low step',
     substitutions: ['home-hip-extension', 'seated-leg-curl'],
     svgType: 'legs',
-    gifUrl: '/media/0334-DsgkuIt.gif'
+    gifUrl: '/media/0130-u27Kcdz.gif'
   }
 ];
