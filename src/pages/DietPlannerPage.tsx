@@ -14,7 +14,9 @@ import {
   CheckCircle2,
   CalendarDays,
   ListChecks,
-  HeartHandshake,
+  Database,
+  Sparkles,
+  ExternalLink,
   Utensils
 } from 'lucide-react';
 
@@ -29,6 +31,12 @@ interface Props {
 
 const SLOTS: MealSlot[] = ['Breakfast', 'Lunch', 'Pre-Workout', 'Post-Workout', 'Dinner', 'Snacks'];
 
+function openGoogleAiMode(query: string) {
+  haptic('tap');
+  const url = `https://www.google.com/search?udm=50&q=${encodeURIComponent(query)}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 export const DietPlannerPage: React.FC<Props> = ({
   state,
   onAddFoodToSlot,
@@ -40,9 +48,10 @@ export const DietPlannerPage: React.FC<Props> = ({
   const today = getTodayISO();
   const todayIdx = (new Date().getDay() + 6) % 7;
 
-  const [tab, setTab] = useState<'weekly' | 'log'>('weekly');
+  const [tab, setTab] = useState<'weekly' | 'log' | 'db'>('weekly');
   const [selectedDay, setSelectedDay] = useState<number>(todayIdx);
   const [toast, setToast] = useState<string | null>(null);
+  const [aiQuery, setAiQuery] = useState('');
 
   const targets = calculateNutritionTargets(state.profile);
   const dayLog = state.nutritionLogs[today] ?? {
@@ -127,40 +136,68 @@ export const DietPlannerPage: React.FC<Props> = ({
   const pct = (val: number, max: number) => Math.min(100, Math.round((val / Math.max(1, max)) * 100));
 
   return (
-    <div className="space-y-6">
-      {/* Header + Clean 2-Tab Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-[var(--border)]">
+    <div className="space-y-5">
+      {/* Header + 3-Tab Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[var(--border)]">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Indian Vegetarian Diet Plan</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Indian Vegetarian Diet</h1>
           <p className="text-xs text-[var(--text-muted)] mt-0.5">
-            Target: <strong className="text-[var(--text)]">{targets.calorieTarget} kcal</strong> ·{' '}
-            <strong className="text-emerald-400">{targets.proteinGrams}g Protein</strong> · {targets.carbGrams}g C · {targets.fatGrams}g F
+            Zero-repeat 7-day menu · Target <strong className="text-[var(--text)]">{targets.calorieTarget} kcal</strong> &amp;{' '}
+            <strong className="text-emerald-400">{targets.proteinGrams}g protein</strong>
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl bg-[var(--surface)] border border-[var(--border)] p-1 self-start">
+        <div className="inline-flex rounded-full bg-[var(--surface)] border border-[var(--border)] p-1 self-start">
           <button
             onClick={() => setTab('weekly')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
-              tab === 'weekly'
-                ? 'bg-emerald-500 text-slate-950'
-                : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${
+              tab === 'weekly' ? 'bg-emerald-500 text-slate-950' : 'text-[var(--text-muted)]'
             }`}
           >
-            <CalendarDays className="w-3.5 h-3.5" /> 7-Day Meal Plan
+            <CalendarDays className="w-3.5 h-3.5" /> 7-Day Menu
           </button>
           <button
             onClick={() => setTab('log')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
-              tab === 'log'
-                ? 'bg-emerald-500 text-slate-950'
-                : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${
+              tab === 'log' ? 'bg-emerald-500 text-slate-950' : 'text-[var(--text-muted)]'
             }`}
           >
-            <ListChecks className="w-3.5 h-3.5" /> Today’s Log ({totals.kcal} kcal)
+            <ListChecks className="w-3.5 h-3.5" /> Log ({totals.kcal})
+          </button>
+          <button
+            onClick={() => setTab('db')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${
+              tab === 'db' ? 'bg-emerald-500 text-slate-950' : 'text-[var(--text-muted)]'
+            }`}
+          >
+            <Database className="w-3.5 h-3.5" /> Foods ({allFoods.length})
           </button>
         </div>
       </div>
+
+      {/* Direct Google AI Mode Bar for Recipes & Calories */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (aiQuery.trim()) openGoogleAiMode(aiQuery.trim());
+        }}
+        className="card p-3 flex items-center gap-2"
+      >
+        <Sparkles className="w-4 h-4 text-blue-400 shrink-0 ml-1" />
+        <input
+          type="text"
+          value={aiQuery}
+          onChange={(e) => setAiQuery(e.target.value)}
+          placeholder="Ask Google AI Mode for any Indian recipe, calories, or healthy swap..."
+          className="flex-1 bg-transparent text-xs sm:text-sm focus:outline-none"
+        />
+        <button
+          type="submit"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 font-semibold px-3 py-1.5 text-xs shrink-0"
+        >
+          Google AI <ExternalLink className="w-3 h-3" />
+        </button>
+      </form>
 
       {toast && (
         <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-4 py-2.5 text-xs font-semibold text-emerald-300 flex items-center gap-2">
@@ -168,10 +205,9 @@ export const DietPlannerPage: React.FC<Props> = ({
         </div>
       )}
 
-      {/* TAB 1: CLEAN 7-DAY MEAL PLAN */}
+      {/* TAB 1: ZERO-REPEAT 7-DAY INDIAN VEGETARIAN MENU */}
       {tab === 'weekly' && (
-        <div className="space-y-5">
-          {/* Mon-Sun Strip */}
+        <div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
             {WEEKLY_DIET_PLAN.map((d) => {
               const active = selectedDay === d.dayIndex;
@@ -191,20 +227,21 @@ export const DietPlannerPage: React.FC<Props> = ({
                       <span className="text-[10px] text-emerald-400 font-semibold">TODAY</span>
                     )}
                   </div>
-                  <div className="text-[11px] text-[var(--text-muted)] truncate mt-0.5">{d.meals.length} meals</div>
+                  <div className="text-[11px] text-[var(--text-muted)] truncate mt-0.5">
+                    {d.theme.split('·')[0].trim()}
+                  </div>
                 </button>
               );
             })}
           </div>
 
-          {/* Selected Day Summary Header */}
           <div className="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="text-xs font-semibold text-emerald-400 uppercase tracking-wider">
-                {activeDayPlan.dayName} Menu
+                {activeDayPlan.dayName} · Unique Daily Menu
               </div>
-              <h2 className="text-lg font-bold mt-0.5">{activeDayPlan.theme}</h2>
-              <div className="flex flex-wrap gap-3 mt-2 text-xs tabular-nums">
+              <h2 className="text-base font-bold mt-0.5">{activeDayPlan.theme}</h2>
+              <div className="flex flex-wrap gap-2 mt-2 text-xs tabular-nums">
                 <span className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] font-semibold">
                   {dayPlanTotals.kcal} kcal
                 </span>
@@ -212,10 +249,10 @@ export const DietPlannerPage: React.FC<Props> = ({
                   {dayPlanTotals.protein}g Protein
                 </span>
                 <span className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] text-[var(--text-muted)]">
-                  {dayPlanTotals.carbs}g Carbs · {dayPlanTotals.fat}g Fat · {dayPlanTotals.fibre}g Fibre
+                  {dayPlanTotals.carbs}g C · {dayPlanTotals.fat}g F · {dayPlanTotals.fibre}g Fibre
                 </span>
                 <span className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] text-amber-400 font-semibold">
-                  Est. ₹{dayPlanTotals.costINR}
+                  ~₹{dayPlanTotals.costINR}
                 </span>
               </div>
             </div>
@@ -227,18 +264,19 @@ export const DietPlannerPage: React.FC<Props> = ({
               }}
               className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold px-4 py-2.5 text-xs sm:text-sm shrink-0"
             >
-              <Utensils className="w-4 h-4" /> Log Full {activeDayPlan.dayName} Plan to Today
+              <Utensils className="w-4 h-4" /> Log Full Day
             </button>
           </div>
 
-          {/* Chronological Meal Cards */}
           <div className="space-y-3">
             {activeDayPlan.meals.map((meal) => {
               const macros = computeMealMacros(meal);
+              const aiPrompt = `Low-calorie high-protein Indian vegetarian recipe and exact calorie/macro breakdown for ${meal.title} (${meal.prepNote})`;
+
               return (
                 <div key={`${activeDayPlan.dayIndex}-${meal.slot}`} className="card p-4 sm:p-5 space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
                       <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400">
                         <Clock className="w-3 h-3" /> {meal.time}
                       </span>
@@ -247,10 +285,17 @@ export const DietPlannerPage: React.FC<Props> = ({
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
-                        {macros.kcal} kcal · <strong className="text-emerald-400">{macros.protein}g P</strong> · {macros.carbs}g C · {macros.fat}g F
+                        {macros.kcal} kcal · <strong className="text-emerald-400">{macros.protein}g P</strong>
                       </span>
+                      <button
+                        onClick={() => openGoogleAiMode(aiPrompt)}
+                        title="Open recipe & deep calorie breakdown in Google AI Mode"
+                        className="inline-flex items-center gap-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 text-xs font-semibold px-2.5 py-1.5"
+                      >
+                        <Sparkles className="w-3 h-3" /> Recipe AI
+                      </button>
                       <button
                         onClick={() => {
                           onApplyPlannedMeal(today, meal);
@@ -258,7 +303,7 @@ export const DietPlannerPage: React.FC<Props> = ({
                         }}
                         className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-xs font-semibold px-3 py-1.5"
                       >
-                        <Plus className="w-3.5 h-3.5" /> Log Meal
+                        <Plus className="w-3.5 h-3.5" /> Log
                       </button>
                     </div>
                   </div>
@@ -268,7 +313,7 @@ export const DietPlannerPage: React.FC<Props> = ({
                     <p className="text-xs text-[var(--text-muted)] mt-0.5">{meal.prepNote}</p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {meal.items.map((item, idx) => {
                       const food = allFoods.find((f) => f.id === item.foodId);
                       if (!food) return null;
@@ -299,10 +344,9 @@ export const DietPlannerPage: React.FC<Props> = ({
         </div>
       )}
 
-      {/* TAB 2: TODAY'S INTERACTIVE FOOD LOG */}
+      {/* TAB 2: TODAY'S LOG */}
       {tab === 'log' && (
-        <div className="space-y-6">
-          {/* Macro Progress Bars */}
+        <div className="space-y-5">
           <div className="card p-5 space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
               {[
@@ -315,9 +359,7 @@ export const DietPlannerPage: React.FC<Props> = ({
                 <div key={m.label} className="space-y-1.5">
                   <div className="flex justify-between text-xs">
                     <span className="text-[var(--text-muted)] font-medium">{m.label}</span>
-                    <span className="font-semibold tabular-nums">
-                      {m.val}/{m.max}{m.unit}
-                    </span>
+                    <span className="font-semibold tabular-nums">{m.val}/{m.max}{m.unit}</span>
                   </div>
                   <div className="h-2 rounded-full bg-[var(--surface-muted)] overflow-hidden">
                     <div className={`h-full ${m.color} transition-all`} style={{ width: `${pct(m.val, m.max)}%` }} />
@@ -329,49 +371,41 @@ export const DietPlannerPage: React.FC<Props> = ({
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border)] text-xs">
               <div className="flex items-center gap-2">
                 <Droplets className="w-4 h-4 text-cyan-400" />
-                <span>Hydration: <strong className="tabular-nums">{dayLog.waterLiters.toFixed(2)} L</strong> / {targets.waterLiters} L</span>
-                <button
-                  onClick={() => onAddWater(today, 0.25)}
-                  className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 font-semibold"
-                >
+                <span>Water: <strong className="tabular-nums">{dayLog.waterLiters.toFixed(2)} L</strong> / {targets.waterLiters} L</span>
+                <button onClick={() => onAddWater(today, 0.25)} className="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-400 font-semibold">
                   +250ml
                 </button>
               </div>
-              <span className="text-[var(--text-muted)]">Today’s Cost: ₹{totals.costINR}</span>
+              <span className="text-[var(--text-muted)]">Today’s Spend: ₹{totals.costINR}</span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div className="lg:col-span-5 card p-4 space-y-3">
-              <h2 className="text-sm font-semibold">Add Individual Food</h2>
-
+              <h2 className="text-sm font-semibold">Quick Add Food</h2>
               <div className="flex gap-1.5 flex-wrap">
                 {SLOTS.map((s) => (
                   <button
                     key={s}
                     onClick={() => setActiveSlot(s)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-medium ${
-                      activeSlot === s
-                        ? 'bg-emerald-500 text-slate-950 font-semibold'
-                        : 'bg-[var(--surface-elevated)] text-[var(--text-muted)]'
+                      activeSlot === s ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-[var(--surface-elevated)] text-[var(--text-muted)]'
                     }`}
                   >
                     {s}
                   </button>
                 ))}
               </div>
-
               <div className="relative">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
                   type="text"
-                  placeholder="Search paneer, soy chunks, dal, roti..."
+                  placeholder="Search makhana, poha, paneer, dal..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] pl-9 pr-3 py-2 text-sm"
                 />
               </div>
-
               <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1">
                 {filteredFoods.map((food) => (
                   <button
@@ -393,9 +427,8 @@ export const DietPlannerPage: React.FC<Props> = ({
                   </button>
                 ))}
               </div>
-
               <div className="flex items-center gap-2 pt-2 border-t border-[var(--border)]">
-                <label className="text-xs text-[var(--text-muted)]">Grams/ml:</label>
+                <label className="text-xs text-[var(--text-muted)]">Grams:</label>
                 <input
                   type="number"
                   min={1}
@@ -426,25 +459,18 @@ export const DietPlannerPage: React.FC<Props> = ({
                       </span>
                     </div>
                     {entries.length === 0 ? (
-                      <p className="text-xs text-[var(--text-muted)]">No foods logged in {slot} yet.</p>
+                      <p className="text-xs text-[var(--text-muted)]">No foods logged yet.</p>
                     ) : (
                       <div className="space-y-1.5">
                         {entries.map((item) => (
-                          <div
-                            key={item.id}
-                            className="flex items-center justify-between text-xs rounded-lg bg-[var(--surface-elevated)] px-3 py-2"
-                          >
+                          <div key={item.id} className="flex items-center justify-between text-xs rounded-lg bg-[var(--surface-elevated)] px-3 py-2">
                             <div>
                               <div className="font-medium">{item.name}</div>
                               <div className="text-[var(--text-muted)] tabular-nums">
-                                {item.grams}g · {item.kcal} kcal · {item.protein}g P · {item.carbs}g C · {item.fat}g F
+                                {item.grams}g · {item.kcal} kcal · {item.protein}g P
                               </div>
                             </div>
-                            <button
-                              onClick={() => onRemoveFoodFromSlot(today, slot, item.id)}
-                              className="p-1 text-[var(--text-muted)] hover:text-rose-400"
-                              aria-label="Remove food"
-                            >
+                            <button onClick={() => onRemoveFoodFromSlot(today, slot, item.id)} className="p-1 text-[var(--text-muted)] hover:text-rose-400">
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
@@ -459,13 +485,60 @@ export const DietPlannerPage: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Guilt-Free Recovery Note */}
-      <div className="card p-4 text-xs flex items-start gap-3">
-        <HeartHandshake className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-        <p className="text-[var(--text-muted)]">
-          <strong className="text-[var(--text)]">Overeating Recovery Rule:</strong> Never starve, skip protein, or do punishment cardio after a heavy meal. Simply resume your next scheduled meal normally.
-        </p>
-      </div>
+      {/* TAB 3: INDIAN VEGETARIAN FOOD DATABASE */}
+      {tab === 'db' && (
+        <div className="space-y-3">
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+            <input
+              type="text"
+              placeholder="Search 40+ Indian vegetarian weight-loss foods (IFCT 2017 / USDA)..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full rounded-xl bg-[var(--surface)] border border-[var(--border)] pl-9 pr-3 py-2.5 text-sm"
+            />
+          </div>
+          <div className="overflow-x-auto card">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[var(--border)] text-[var(--text-muted)] uppercase">
+                <tr>
+                  <th className="p-3">Food</th>
+                  <th className="p-3">State</th>
+                  <th className="p-3">Serving</th>
+                  <th className="p-3">kcal</th>
+                  <th className="p-3">Protein</th>
+                  <th className="p-3">Fibre</th>
+                  <th className="p-3 text-right">Google AI</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)] tabular-nums">
+                {filteredFoods.map((f) => (
+                  <tr key={f.id} className="hover:bg-[var(--surface-elevated)]/50">
+                    <td className="p-3 font-semibold">{f.name}</td>
+                    <td className="p-3">
+                      <span className={`px-2 py-0.5 rounded text-[11px] font-medium ${f.state === 'raw_dry' ? 'bg-blue-500/15 text-blue-400' : 'bg-amber-500/15 text-amber-400'}`}>
+                        {f.state === 'raw_dry' ? 'Raw/Dry' : 'Cooked'}
+                      </span>
+                    </td>
+                    <td className="p-3">{f.servingSize}{f.servingUnit}</td>
+                    <td className="p-3 font-semibold">{f.kcal}</td>
+                    <td className="p-3 text-emerald-400 font-semibold">{f.protein}g</td>
+                    <td className="p-3">{f.fibre}g</td>
+                    <td className="p-3 text-right">
+                      <button
+                        onClick={() => openGoogleAiMode(`Nutritional benefits, calories and healthy Indian weight-loss recipe using ${f.name}`)}
+                        className="inline-flex items-center gap-1 text-blue-400 hover:underline font-medium"
+                      >
+                        Ask AI <ExternalLink className="w-3 h-3" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
