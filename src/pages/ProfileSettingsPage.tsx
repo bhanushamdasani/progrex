@@ -188,7 +188,7 @@ export const ProfileSettingsPage: React.FC<Props> = ({
         </div>
 
         <div className="flex items-center gap-3">
-          <button type="submit" className="rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold px-5 py-2.5 text-sm">
+          <button type="submit" className="rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold px-5 py-2.5 text-sm">
             Save Profile Changes
           </button>
           {saved && (

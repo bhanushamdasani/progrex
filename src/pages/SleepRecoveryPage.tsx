@@ -170,8 +170,8 @@ export const SleepRecoveryPage: React.FC<Props> = ({ state, onSaveSleep }) => {
           Avoided caffeine after 12:30 PM (Drake et al., 2013: caffeine within 6h of bed cuts sleep &gt;1h)
         </label>
 
-        <button type="submit" className="rounded-xl bg-violet-500 hover:bg-violet-600 text-white font-semibold px-5 py-2.5 text-sm">
-          Save Sleep & Readiness Check-In
+        <button type="submit" className="rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold px-5 py-2.5 text-sm">
+          Save Sleep &amp; Readiness Check-In
         </button>
       </form>
     </div>

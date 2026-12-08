@@ -195,7 +195,7 @@ export const AnalyticsPage: React.FC<Props> = ({ state, onSaveMetric }) => {
           </label>
         </div>
 
-        <button type="submit" className="rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-semibold px-5 py-2.5 text-sm">
+        <button type="submit" className="rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold px-5 py-2.5 text-sm">
           Save Measurements
         </button>
       </form>

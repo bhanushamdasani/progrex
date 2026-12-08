@@ -169,25 +169,25 @@ export const DashboardPage: React.FC<Props> = ({
                 label: 'Training',
                 valueText: todayWorkoutDone ? 'Completed' : todayPlan.isRecoveryDay ? 'Recovery' : 'Pending',
                 percent: trainingPercent,
-                color: '#10B981'
+                color: '#C8F135'
               },
               {
                 label: 'Movement',
                 valueText: `${todaySteps.toLocaleString()} / ${state.profile.dailyStepTarget.toLocaleString()}`,
                 percent: movementPercent,
-                color: '#3B82F6'
+                color: '#38BDF8'
               },
               {
                 label: 'Nutrition',
                 valueText: `${todayNutrition.protein}g P · ${todayNutrition.kcal} kcal`,
                 percent: nutritionPercent,
-                color: '#F59E0B'
+                color: '#FB923C'
               },
               {
                 label: 'Sleep & Rec',
                 valueText: `${readiness.totalSleepHours}h · ${readiness.score}/100`,
                 percent: sleepPercent,
-                color: '#8B5CF6'
+                color: '#A78BFA'
               }
             ]}
           />
