@@ -33,7 +33,7 @@ function getDb() {
 export function createInitialAppState(): AppState {
   const today = getTodayISO();
   return {
-    schemaVersion: 3,
+    schemaVersion: 4,
     theme: 'dark',
     profile: DEFAULT_PROFILE,
     workoutPlan: DEFAULT_WORKOUT_PLAN,
@@ -67,8 +67,8 @@ export function createInitialAppState(): AppState {
 function migrateState(stored: AppState): AppState {
   const base = createInitialAppState();
   const merged = { ...base, ...stored };
-  if ((stored.schemaVersion ?? 1) < 3) {
-    merged.schemaVersion = 3;
+  if ((stored.schemaVersion ?? 1) < 4) {
+    merged.schemaVersion = 4;
     merged.workoutPlan = DEFAULT_WORKOUT_PLAN;
     merged.profile = { ...merged.profile, onboardingCompleted: true };
   }

@@ -58,48 +58,48 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
   {
     dayIndex: 0,
     dayName: 'Monday',
-    title: 'Upper Multi-Muscle Strength + Antagonist Circuit + HIIT Bike',
-    focus: 'Chest, Back, Shoulders, Arms, Core + 15m HIIT',
+    title: 'Warrior Upper Strength + Antagonist Circuit + HIIT Bike',
+    focus: 'Chest, Back, Shoulders, Arms, Core + Max Stamina HIIT',
     isRecoveryDay: false,
-    estimatedDurationMin: 70,
-    warmUp: '5 min easy cycle + 10 shoulder wall slides + 2 light warm-up sets on Chest Press & Lat Pulldown (50% load).',
-    cardioPrescription: 'SYNC HIIT (Post-Lifting): 3m warm-up → 8× (30s Bike Sprint 95–110 RPM @ RPE 8–9 / 60s Easy Spin) → 2m cooldown.',
+    estimatedDurationMin: 75,
+    warmUp: '5 min easy cycle + 10 shoulder wall slides + 2 ramp-up sets on Chest Press & Lat Pulldown (50% & 75% load).',
+    cardioPrescription: 'SYNC HIIT (Post-Lifting): 10× (30s Bike Sprint @ RPE 9 / 60s Easy Spin) + 5m cooldown — builds explosive stamina.',
     cooldown: '3 min doorway chest stretch + lat hang + slow nasal breathing.',
-    notes: 'Strategy: Heavy multi-muscle antagonist pairs first to preserve lean mass in a deficit, followed by a 3-muscle circuit + zero-impact HIIT bike.',
+    notes: 'Warrior Protocol: Heavy 6–10 rep compound pairs for raw strength, followed by high-density upper circuit + 10-round HIIT.',
     blocks: [
       {
         id: 'mon-b1',
-        title: 'Phase 1: Multi-Muscle Strength Pair (90s rest)',
+        title: 'Phase 1: Heavy Upper Strength Pair (90s rest)',
         mode: 'circuit',
         restSeconds: 90,
         exercises: [
-          { exerciseId: 'chest-press-machine', sets: 4, repRange: [8, 10], targetRIR: 2 },
-          { exerciseId: 'lat-pulldown', sets: 4, repRange: [8, 10], targetRIR: 2 }
+          { exerciseId: 'chest-press-machine', sets: 4, repRange: [6, 10], targetRIR: 1 },
+          { exerciseId: 'lat-pulldown', sets: 4, repRange: [6, 10], targetRIR: 1 }
         ]
       },
       {
         id: 'mon-b2',
-        title: 'Phase 2: Multi-Muscle Upper + Core Circuit (3 Rounds, 60s rest)',
+        title: 'Phase 2: Multi-Muscle Hypertrophy Circuit (3 Rounds, 60s rest)',
         mode: 'circuit',
         restSeconds: 60,
         exercises: [
-          { exerciseId: 'shoulder-press-machine', sets: 3, repRange: [10, 12], targetRIR: 2 },
-          { exerciseId: 'seated-cable-row', sets: 3, repRange: [10, 12], targetRIR: 2 },
+          { exerciseId: 'shoulder-press-machine', sets: 3, repRange: [8, 12], targetRIR: 2 },
+          { exerciseId: 'seated-cable-row', sets: 3, repRange: [8, 12], targetRIR: 2 },
           { exerciseId: 'db-lateral-raise', sets: 3, repRange: [12, 15], targetRIR: 2 },
           { exerciseId: 'dead-bug-plank', sets: 3, repRange: [10, 12], targetRIR: 2 }
         ]
       },
       {
         id: 'mon-b3',
-        title: 'Phase 3: Elbow-Safe Arm Superset + Carry + Synced HIIT Bike',
+        title: 'Phase 3: Arm/Posture Finisher + 10-Round HIIT Bike',
         mode: 'circuit',
         restSeconds: 45,
         exercises: [
-          { exerciseId: 'cable-chest-press', sets: 2, repRange: [12, 15], targetRIR: 2 },
-          { exerciseId: 'cable-face-pull', sets: 2, repRange: [12, 15], targetRIR: 2 },
-          { exerciseId: 'db-hammer-curl', sets: 2, repRange: [10, 12], targetRIR: 2 },
-          { exerciseId: 'cable-rope-pushdown', sets: 2, repRange: [12, 15], targetRIR: 2 },
-          { exerciseId: 'hiit-stationary-cycle', sets: 8, repRange: [30, 30], targetRIR: 1 }
+          { exerciseId: 'cable-chest-press', sets: 3, repRange: [12, 15], targetRIR: 2 },
+          { exerciseId: 'cable-face-pull', sets: 3, repRange: [12, 15], targetRIR: 2 },
+          { exerciseId: 'db-hammer-curl', sets: 3, repRange: [10, 12], targetRIR: 2 },
+          { exerciseId: 'cable-rope-pushdown', sets: 3, repRange: [12, 15], targetRIR: 2 },
+          { exerciseId: 'hiit-stationary-cycle', sets: 10, repRange: [30, 30], targetRIR: 1 }
         ]
       }
     ]
@@ -107,23 +107,23 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
   {
     dayIndex: 1,
     dayName: 'Tuesday',
-    title: 'Lower Multi-Muscle Strength + Posterior Circuit + Incline HIIT',
-    focus: 'Quads, Hamstrings, Glutes, Calves, Core + 16m Incline HIIT',
+    title: 'Warrior Lower Strength + Posterior Chain + Incline HIIT',
+    focus: 'Quads, Hamstrings, Glutes, Calves, Grip & Core',
     isRecoveryDay: false,
-    estimatedDurationMin: 68,
-    warmUp: '5 min Stationary Cycle + 12 glute bridges + 10 ankle rocks + 1 light Leg Press warm-up set.',
-    cardioPrescription: 'SYNC HIIT (Post-Lifting): 8× (60s Steep Incline Walk @ 7–8% / 60s Flat Recovery @ 1%) — high fat-burn, zero running impact.',
+    estimatedDurationMin: 72,
+    warmUp: '5 min Stationary Cycle + 12 glute bridges + 10 ankle rocks + 2 ramp-up Leg Press sets.',
+    cardioPrescription: 'SYNC HIIT (Post-Lifting): 10× (60s Steep Incline Walk @ 8–9% / 60s Flat Recovery @ 1%) — peak leg stamina & fat burn.',
     cooldown: '4 min hamstring, hip flexor & calf stretch.',
-    notes: 'Strategy: Knee-safe compound lower strength paired with posterior-chain multi-muscle circuit, finished with incline treadmill intervals.',
+    notes: 'Warrior Protocol: Heavy lower-body strength + Farmer’s Carries for grip/core steel + steep incline power intervals.',
     blocks: [
       {
         id: 'tue-b1',
-        title: 'Phase 1: Knee-Safe Lower Strength Pair (90s rest)',
+        title: 'Phase 1: Heavy Lower Strength Pair (90s rest)',
         mode: 'circuit',
         restSeconds: 90,
         exercises: [
-          { exerciseId: 'leg-press', sets: 4, repRange: [8, 12], targetRIR: 2 },
-          { exerciseId: 'seated-leg-curl', sets: 4, repRange: [10, 12], targetRIR: 2 }
+          { exerciseId: 'leg-press', sets: 4, repRange: [8, 10], targetRIR: 1 },
+          { exerciseId: 'seated-leg-curl', sets: 4, repRange: [8, 12], targetRIR: 2 }
         ]
       },
       {
@@ -132,20 +132,20 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
         mode: 'circuit',
         restSeconds: 60,
         exercises: [
-          { exerciseId: 'db-rdl', sets: 3, repRange: [10, 12], targetRIR: 2 },
+          { exerciseId: 'db-rdl', sets: 4, repRange: [8, 12], targetRIR: 2 },
           { exerciseId: 'glute-bridge', sets: 3, repRange: [12, 15], targetRIR: 2 },
-          { exerciseId: 'standing-calf-raise', sets: 3, repRange: [12, 15], targetRIR: 2 },
+          { exerciseId: 'standing-calf-raise', sets: 4, repRange: [12, 15], targetRIR: 2 },
           { exerciseId: 'dead-bug-plank', sets: 3, repRange: [10, 12], targetRIR: 2 }
         ]
       },
       {
         id: 'tue-b3',
-        title: 'Phase 3: Metabolic Carry + Synced Incline Treadmill Intervals',
+        title: 'Phase 3: Heavy Farmer’s Carry + 10-Round Incline HIIT',
         mode: 'straight',
         restSeconds: 60,
         exercises: [
-          { exerciseId: 'db-farmers-walk', sets: 3, repRange: [30, 45], targetRIR: 2 },
-          { exerciseId: 'hiit-incline-treadmill', sets: 8, repRange: [60, 60], targetRIR: 2 }
+          { exerciseId: 'db-farmers-walk', sets: 4, repRange: [35, 45], targetRIR: 2 },
+          { exerciseId: 'hiit-incline-treadmill', sets: 10, repRange: [60, 60], targetRIR: 2 }
         ]
       }
     ]
@@ -153,35 +153,35 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
   {
     dayIndex: 2,
     dayName: 'Wednesday',
-    title: 'Active Fat-Loss Conditioning: Core/Posture Circuit + HIIT + Zone 2',
-    focus: 'VO2max, Fat Oxidation, Posture & Joint Recovery',
+    title: 'Warrior Conditioning: Core/Carry Engine + HIIT + Zone 2',
+    focus: 'VO2max, Stamina, Posture, Core & Fat Oxidation',
     isRecoveryDay: false,
-    estimatedDurationMin: 55,
+    estimatedDurationMin: 60,
     warmUp: '5 min easy Stationary Cycle + dynamic hip/shoulder circles.',
-    cardioPrescription: 'SYNC CONDITIONING: 16m Incline Power Intervals (60s/60s × 8) + 15m Zone 2 Stationary Cycle (120–130 bpm).',
+    cardioPrescription: 'SYNC ENGINE: 10× Incline Power Intervals (60s/60s) + 20m Zone 2 Bike (125–135 bpm) — builds unstoppable work capacity.',
     cooldown: '10 min Knee, Hip & Shoulder Mobility Flow.',
-    notes: 'Strategy: Mid-week metabolic flush—maximizes calorie burn and aerobic capacity while giving primary pushing/squatting joints 48h recovery.',
+    notes: 'Warrior Protocol: Mid-week aerobic & metabolic engine day—torches calories and expands stamina while letting heavy joints recover.',
     blocks: [
       {
         id: 'wed-b1',
-        title: 'Phase 1: Posture, Core & Metabolic Carry Circuit (3 Rounds, 45s rest)',
+        title: 'Phase 1: Posture, Core & Loaded Carry Circuit (4 Rounds, 45s rest)',
         mode: 'circuit',
         restSeconds: 45,
         exercises: [
-          { exerciseId: 'cable-face-pull', sets: 3, repRange: [12, 15], targetRIR: 2 },
-          { exerciseId: 'glute-bridge', sets: 3, repRange: [15, 15], targetRIR: 3 },
-          { exerciseId: 'db-farmers-walk', sets: 3, repRange: [30, 45], targetRIR: 2 },
-          { exerciseId: 'dead-bug-plank', sets: 3, repRange: [10, 12], targetRIR: 3 }
+          { exerciseId: 'cable-face-pull', sets: 4, repRange: [12, 15], targetRIR: 2 },
+          { exerciseId: 'glute-bridge', sets: 4, repRange: [15, 15], targetRIR: 2 },
+          { exerciseId: 'db-farmers-walk', sets: 4, repRange: [35, 45], targetRIR: 2 },
+          { exerciseId: 'dead-bug-plank', sets: 4, repRange: [10, 12], targetRIR: 2 }
         ]
       },
       {
         id: 'wed-b2',
-        title: 'Phase 2: Synced HIIT + Zone 2 Fat-Burn Engine',
+        title: 'Phase 2: Synced HIIT + 20m Zone 2 Stamina Builder',
         mode: 'straight',
         restSeconds: 60,
         exercises: [
-          { exerciseId: 'hiit-incline-treadmill', sets: 8, repRange: [60, 60], targetRIR: 2 },
-          { exerciseId: 'stationary-cycle', sets: 1, repRange: [15, 20], targetRIR: 3 }
+          { exerciseId: 'hiit-incline-treadmill', sets: 10, repRange: [60, 60], targetRIR: 2 },
+          { exerciseId: 'stationary-cycle', sets: 1, repRange: [20, 25], targetRIR: 3 }
         ]
       },
       {
@@ -198,45 +198,46 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
   {
     dayIndex: 3,
     dayName: 'Thursday',
-    title: 'Upper Multi-Muscle Hypertrophy Circuit + HIIT Bike',
-    focus: 'Chest, Back, Delts, Arms + 12m HIIT',
+    title: 'Warrior Upper Hypertrophy + Back/Chest Density + HIIT',
+    focus: 'Thick Back, Chest, 3D Delts, Arms + 15m HIIT',
     isRecoveryDay: false,
-    estimatedDurationMin: 65,
-    warmUp: '5 min treadmill walk + light cable face pulls (15 reps).',
-    cardioPrescription: 'SYNC HIIT (Post-Circuit): 8× (30s Bike Sprint / 60s Easy Spin) to amplify post-session energy expenditure.',
+    estimatedDurationMin: 72,
+    warmUp: '5 min treadmill walk + light cable face pulls (15 reps) + 1 light DB press warm-up.',
+    cardioPrescription: 'SYNC HIIT (Post-Circuit): 10× (30s Bike Sprint / 60s Easy Spin) for maximum metabolic conditioning.',
     cooldown: '3 min upper-back & chest mobility.',
-    notes: 'Strategy: Two back-to-back antagonist circuits keep heart rate elevated in fat-burn zone while driving 2nd weekly upper-body hypertrophy stimulus.',
+    notes: 'Warrior Protocol: High-volume free-weight & cable antagonist circuits for muscularity, posture, and upper-body endurance.',
     blocks: [
       {
         id: 'thu-b1',
-        title: 'Circuit A: Multi-Muscle Push/Pull/Delt (3 Rounds, 60s rest)',
+        title: 'Circuit A: Upper Strength-Hypertrophy (4 Rounds, 60s rest)',
         mode: 'circuit',
         restSeconds: 60,
         exercises: [
-          { exerciseId: 'db-neutral-press', sets: 3, repRange: [10, 12], targetRIR: 2 },
-          { exerciseId: 'db-row', sets: 3, repRange: [10, 12], targetRIR: 2 },
-          { exerciseId: 'db-lateral-raise', sets: 3, repRange: [12, 15], targetRIR: 2 }
+          { exerciseId: 'db-neutral-press', sets: 4, repRange: [8, 12], targetRIR: 2 },
+          { exerciseId: 'db-row', sets: 4, repRange: [8, 12], targetRIR: 2 },
+          { exerciseId: 'db-lateral-raise', sets: 4, repRange: [12, 15], targetRIR: 2 }
         ]
       },
       {
         id: 'thu-b2',
-        title: 'Circuit B: Cable Hypertrophy & Arms (3 Rounds, 45s rest)',
+        title: 'Circuit B: Cable Pump & Arm Density (3 Rounds, 45s rest)',
         mode: 'circuit',
         restSeconds: 45,
         exercises: [
           { exerciseId: 'cable-chest-press', sets: 3, repRange: [12, 15], targetRIR: 2 },
+          { exerciseId: 'assisted-pullup', sets: 3, repRange: [8, 12], targetRIR: 2 },
           { exerciseId: 'cable-face-pull', sets: 3, repRange: [12, 15], targetRIR: 2 },
-          { exerciseId: 'db-hammer-curl', sets: 2, repRange: [12, 15], targetRIR: 2 },
-          { exerciseId: 'cable-rope-pushdown', sets: 2, repRange: [12, 15], targetRIR: 2 }
+          { exerciseId: 'db-hammer-curl', sets: 3, repRange: [10, 12], targetRIR: 2 },
+          { exerciseId: 'cable-rope-pushdown', sets: 3, repRange: [12, 15], targetRIR: 2 }
         ]
       },
       {
         id: 'thu-b3',
-        title: 'Phase 3: Synced HIIT Stationary Bike',
+        title: 'Phase 3: 10-Round HIIT Bike',
         mode: 'straight',
         restSeconds: 60,
         exercises: [
-          { exerciseId: 'hiit-stationary-cycle', sets: 8, repRange: [30, 30], targetRIR: 1 }
+          { exerciseId: 'hiit-stationary-cycle', sets: 10, repRange: [30, 30], targetRIR: 1 }
         ]
       }
     ]
@@ -244,36 +245,36 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
   {
     dayIndex: 4,
     dayName: 'Friday',
-    title: 'Lower + Upper Antagonist Fat-Loss Circuit + HIIT Bike',
-    focus: 'Glutes, Hamstrings, Quads, Back, Core + 12m HIIT',
+    title: 'Warrior Lower + Upper Antagonist Circuit + HIIT Bike',
+    focus: 'Glutes, Hamstrings, Quads, Back, Core + 15m HIIT',
     isRecoveryDay: false,
-    estimatedDurationMin: 65,
+    estimatedDurationMin: 70,
     warmUp: '5 min Stationary Cycle + hip 90/90 switches + 10 glute bridges.',
-    cardioPrescription: 'SYNC HIIT (Post-Circuit): 8× (30s Bike Sprint / 60s Easy Spin) + 5m easy cooldown.',
+    cardioPrescription: 'SYNC HIIT (Post-Circuit): 10× (30s Bike Sprint / 60s Easy Spin) + 5m cooldown.',
     cooldown: '4 min lower-body stretch.',
-    notes: 'Strategy: Pairs lower-body movements with upper-back/core work so blood flow alternates top-to-bottom, maximizing calorie burn per minute.',
+    notes: 'Warrior Protocol: Peripheral Heart Action (top-to-bottom blood flow) keeps heart rate sky-high while building lower-body power.',
     blocks: [
       {
         id: 'fri-b1',
-        title: 'Circuit A: Lower + Back Peripheral Heart Action (3 Rounds, 60s rest)',
+        title: 'Circuit A: Lower + Back Power Loop (4 Rounds, 60s rest)',
         mode: 'circuit',
         restSeconds: 60,
         exercises: [
-          { exerciseId: 'glute-bridge', sets: 3, repRange: [12, 15], targetRIR: 2 },
-          { exerciseId: 'lat-pulldown', sets: 3, repRange: [10, 12], targetRIR: 2 },
-          { exerciseId: 'seated-leg-curl', sets: 3, repRange: [12, 15], targetRIR: 2 },
-          { exerciseId: 'leg-press', sets: 3, repRange: [12, 15], targetRIR: 2 }
+          { exerciseId: 'glute-bridge', sets: 4, repRange: [12, 15], targetRIR: 2 },
+          { exerciseId: 'lat-pulldown', sets: 4, repRange: [10, 12], targetRIR: 2 },
+          { exerciseId: 'seated-leg-curl', sets: 4, repRange: [10, 12], targetRIR: 2 },
+          { exerciseId: 'leg-press', sets: 4, repRange: [10, 15], targetRIR: 2 }
         ]
       },
       {
         id: 'fri-b2',
-        title: 'Circuit B: Core, Calves & Synced HIIT Bike',
+        title: 'Circuit B: Core, Calves & 10-Round HIIT Bike',
         mode: 'circuit',
         restSeconds: 45,
         exercises: [
           { exerciseId: 'dead-bug-plank', sets: 3, repRange: [10, 12], targetRIR: 2 },
-          { exerciseId: 'standing-calf-raise', sets: 3, repRange: [12, 15], targetRIR: 2 },
-          { exerciseId: 'hiit-stationary-cycle', sets: 8, repRange: [30, 30], targetRIR: 1 }
+          { exerciseId: 'standing-calf-raise', sets: 4, repRange: [12, 15], targetRIR: 2 },
+          { exerciseId: 'hiit-stationary-cycle', sets: 10, repRange: [30, 30], targetRIR: 1 }
         ]
       }
     ]
@@ -281,36 +282,36 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
   {
     dayIndex: 5,
     dayName: 'Saturday',
-    title: 'Full-Body Multi-Muscle Metabolic Circuit + Zone 2 Fat-Burn',
-    focus: 'Total-Body Strength Endurance & Peak Weekly Fat Oxidation',
+    title: 'Warrior Full-Body Gauntlet + 25m Zone 2 Fat-Burn',
+    focus: 'Total-Body Strength Endurance & Peak Weekly Fat Loss',
     isRecoveryDay: false,
-    estimatedDurationMin: 68,
+    estimatedDurationMin: 75,
     warmUp: '5 min easy cycle + dynamic shoulder & hip mobility.',
-    cardioPrescription: 'SYNC ZONE 2: 20 min Incline Treadmill Walk (4–6% incline, 120–135 bpm) immediately after the 5-station full-body circuit.',
+    cardioPrescription: 'SYNC ZONE 2: 25 min Incline Treadmill Walk (5–6% incline, 125–135 bpm) immediately after the 6-station gauntlet.',
     cooldown: '5 min full-body mobility flow.',
-    notes: 'Strategy: 5-station full-body antagonist circuit hits every major muscle group a 3rd time, followed by steady Zone 2 to maximize fat loss before Sunday rest.',
+    notes: 'Warrior Protocol: 6-station full-body antagonist circuit hits every major muscle group before Sunday recovery, followed by 25m fat-burn climb.',
     blocks: [
       {
         id: 'sat-b1',
-        title: '6-Station Full-Body Multi-Muscle Metabolic Circuit (3 Rounds, 60s rest)',
+        title: '6-Station Full-Body Warrior Gauntlet (3–4 Rounds, 60s rest)',
         mode: 'circuit',
         restSeconds: 60,
         exercises: [
-          { exerciseId: 'chest-press-machine', sets: 3, repRange: [12, 15], targetRIR: 2 },
-          { exerciseId: 'seated-cable-row', sets: 3, repRange: [12, 15], targetRIR: 2 },
+          { exerciseId: 'chest-press-machine', sets: 3, repRange: [10, 15], targetRIR: 2 },
+          { exerciseId: 'seated-cable-row', sets: 3, repRange: [10, 15], targetRIR: 2 },
           { exerciseId: 'db-rdl', sets: 3, repRange: [10, 12], targetRIR: 2 },
           { exerciseId: 'shoulder-press-machine', sets: 3, repRange: [10, 12], targetRIR: 2 },
           { exerciseId: 'cable-face-pull', sets: 3, repRange: [12, 15], targetRIR: 2 },
-          { exerciseId: 'db-farmers-walk', sets: 3, repRange: [30, 40], targetRIR: 2 }
+          { exerciseId: 'db-farmers-walk', sets: 3, repRange: [35, 45], targetRIR: 2 }
         ]
       },
       {
         id: 'sat-b2',
-        title: 'Phase 2: Zone 2 Fat-Oxidation Finisher',
+        title: 'Phase 2: 25-Min Incline Fat-Oxidation Climb',
         mode: 'straight',
         restSeconds: 0,
         exercises: [
-          { exerciseId: 'incline-treadmill-walk', sets: 1, repRange: [20, 25], targetRIR: 3 }
+          { exerciseId: 'incline-treadmill-walk', sets: 1, repRange: [25, 25], targetRIR: 3 }
         ]
       }
     ]
@@ -318,18 +319,18 @@ export const DEFAULT_WORKOUT_PLAN: WorkoutDayPlan[] = [
   {
     dayIndex: 6,
     dayName: 'Sunday',
-    title: 'Active Recovery, 9k NEAT Steps & Sleep Catch-Up',
+    title: 'Active Recovery, 9k+ NEAT Steps & Sleep Catch-Up',
     focus: 'NEAT Walking, Cortisol Reset, Joint Mobility',
     isRecoveryDay: true,
     estimatedDurationMin: 30,
     warmUp: 'Gentle outdoor morning walk.',
-    cardioPrescription: '8,500–10,000 relaxed daily steps outdoors (no HIIT or heavy lifting).',
+    cardioPrescription: '9,000–10,000 relaxed daily steps outdoors (zero HIIT or heavy lifting).',
     cooldown: '10 min Knee, Hip & Shoulder Mobility Flow.',
-    notes: 'Strategy: Full recovery day lowers cortisol and water retention while keeping NEAT high so fat loss continues smoothly.',
+    notes: 'Warrior Protocol: Even warriors rest to grow stronger—lowers cortisol and water retention while keeping NEAT high.',
     blocks: [
       {
         id: 'sun-b1',
-        title: 'Optional Joint Mobility & Recovery',
+        title: 'Joint Mobility & Recovery',
         mode: 'straight',
         restSeconds: 30,
         exercises: [

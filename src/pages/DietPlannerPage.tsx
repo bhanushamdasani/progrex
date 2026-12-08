@@ -150,6 +150,8 @@ export const DietPlannerPage: React.FC<Props> = ({
         }
       });
       lines.push(`  _Note: ${meal.prepNote}_`);
+      const recipeUrl = `https://www.google.com/search?q=${encodeURIComponent(`${meal.title} healthy Indian vegetarian recipe`)}`;
+      lines.push(`  Recipe: ${recipeUrl}`);
       lines.push('');
     });
 
