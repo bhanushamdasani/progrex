@@ -11,6 +11,7 @@ import {
 } from '../utils/calculations';
 import { getTodayISO } from '../data/defaultData';
 import { ActivityRings } from '../components/ActivityRings';
+import { DayTimelineBar } from '../components/DayTimelineBar';
 import {
   Footprints,
   AlertTriangle,
@@ -357,6 +358,9 @@ export const DashboardPage: React.FC<Props> = ({
 
         return (
           <div className="space-y-3">
+            {/* LIVE 24H CIRCADIAN DAY BAR */}
+            <DayTimelineBar schedule={dynSchedule} currentMinutes={currentMin} />
+
             {/* UP NEXT HERO CARD */}
             {upNextBlock && (
               <div className="card p-4 sm:p-5 border-[#C8F135]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
