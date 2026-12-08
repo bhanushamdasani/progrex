@@ -279,8 +279,13 @@ export const WelcomeOnboarding: React.FC<Props> = ({
 
                 {(form.trainingMode === 'home' || form.trainingMode === 'mix') && (
                   <div className="space-y-2 pt-1">
-                    <div className="text-xs font-medium text-[var(--text-muted)]">
-                      Equipment available at home
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-[var(--text-muted)]">
+                        Home equipment <span className="opacity-75">(select all that apply)</span>
+                      </span>
+                      <span className="font-mono font-semibold text-[var(--accent-text)]">
+                        {form.homeEquipment.length} selected
+                      </span>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {HOME_EQUIP_OPTIONS.map((eq) => {
