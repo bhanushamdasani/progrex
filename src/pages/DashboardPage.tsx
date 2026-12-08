@@ -356,105 +356,109 @@ export const DashboardPage: React.FC<Props> = ({
           return block.title;
         };
 
+        const progressPct = flowBlocks.length > 0 ? Math.round((doneCount / flowBlocks.length) * 100) : 0;
+
         return (
           <div className="space-y-4">
             {/* LIVE 24H CIRCADIAN DAY BAR */}
             <DayTimelineBar schedule={dynSchedule} currentMinutes={currentMin} />
 
-            {/* LAPTOP: UP NEXT (LEFT) + SCHEDULE (RIGHT) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-              {/* UP NEXT HERO CARD */}
-              {upNextBlock && (
-                <div className="lg:col-span-5 card p-4 sm:p-5 border-[#C8F135]/40 flex flex-col justify-between gap-4">
-                  <div className="flex items-start gap-3.5 min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => onToggleBlock(upNextBlock.id)}
-                      className="w-9 h-9 rounded-full border-2 border-[#C8F135] flex items-center justify-center text-[var(--accent-text)] hover:bg-[#C8F135]/15 shrink-0 mt-0.5"
-                      aria-label="Complete current task"
-                    >
-                      <Circle className="w-4 h-4" />
-                    </button>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
-                        <span>Up Next</span>
-                        <span>·</span>
-                        <span className="font-mono">{upNextBlock.startTime}</span>
-                      </div>
-                      <div className="text-base font-bold mt-0.5 leading-snug">
-                        {getCleanTitle(upNextBlock)}
-                      </div>
-                      <div className="text-xs text-[var(--text-muted)] mt-1">
-                        Execute at {upNextBlock.startTime} — no friction.
-                      </div>
-                    </div>
+            {/* CLEAN, QUICK HANDS-ON TODAY TO-DO LIST */}
+            <div className="card overflow-hidden">
+              <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--border)] space-y-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm font-bold tracking-tight">Today’s To-Do</h2>
+                    <p className="text-[11px] text-[var(--text-muted)]">
+                      Tap the circle to check off, or use the quick button to log.
+                    </p>
                   </div>
-                  <div className="flex justify-end pt-1 border-t border-[var(--border)]">
-                    {renderActionBtn(upNextBlock, true)}
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span className="font-mono text-xs font-bold text-[var(--accent-text)] tabular-nums">
+                      {doneCount}/{flowBlocks.length}
+                    </span>
+                    {completedBlocks.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setShowCompleted(!showCompleted)}
+                        className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+                      >
+                        {showCompleted ? 'Hide Done' : `Show Done (${completedBlocks.length})`}
+                      </button>
+                    )}
                   </div>
                 </div>
-              )}
-
-              {/* CLEAN HAIRLINE UPCOMING LIST */}
-              <div className={`${upNextBlock ? 'lg:col-span-7' : 'lg:col-span-12'} card overflow-hidden`}>
-                <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                      Schedule ({doneCount}/{flowBlocks.length})
-                    </span>
-                    <span className="text-[11px] font-mono text-[var(--text-muted)] hidden sm:inline">
-                      Bed {dynSchedule.bedtime} · Cutoff {dynSchedule.caffeineCutoff}
-                    </span>
-                  </div>
-                  {completedBlocks.length > 0 && (
-                    <button
-                      onClick={() => setShowCompleted(!showCompleted)}
-                      className="text-xs font-semibold text-[var(--accent-text)] hover:underline"
-                    >
-                      {showCompleted ? 'Hide Done' : `Show Done (${completedBlocks.length})`}
-                    </button>
-                  )}
+                <div className="h-1.5 w-full rounded-full bg-[var(--surface-elevated)] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#C8F135] transition-all duration-300"
+                    style={{ width: `${progressPct}%` }}
+                  />
                 </div>
+              </div>
 
-                <div className="divide-y divide-[var(--border)]">
-                  {upcomingBlocks.map((block) => (
-                    <div key={block.id} className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-[var(--surface-elevated)]/40 transition-colors">
+              <div className="divide-y divide-[var(--border)]">
+                {[...(upNextBlock ? [upNextBlock] : []), ...upcomingBlocks].map((block, idx) => {
+                  const isNext = idx === 0 && upNextBlock?.id === block.id;
+                  return (
+                    <div
+                      key={block.id}
+                      className={`px-4 sm:px-5 py-3 flex items-center justify-between gap-3 transition-colors ${
+                        isNext ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--surface-elevated)]/40'
+                      }`}
+                    >
                       <div className="flex items-center gap-3 min-w-0">
                         <button
                           type="button"
                           onClick={() => onToggleBlock(block.id)}
-                          className="text-[var(--text-muted)] hover:text-[#C8F135] shrink-0"
+                          className={`shrink-0 ${
+                            isNext
+                              ? 'text-[var(--accent-text)]'
+                              : 'text-[var(--text-muted)] hover:text-[var(--accent-text)]'
+                          }`}
                           aria-label={`Mark ${block.title} done`}
                         >
-                          <Circle className="w-4 h-4" />
+                          <Circle className="w-5 h-5" />
                         </button>
                         <span className="font-mono text-xs font-semibold text-[#38BDF8] w-11 shrink-0 tabular-nums">
                           {block.startTime}
                         </span>
-                        <span className="text-sm font-medium truncate">
-                          {getCleanTitle(block)}
-                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            {isNext && (
+                              <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#C8F135] text-black shrink-0">
+                                Next
+                              </span>
+                            )}
+                            <span className="text-sm font-medium truncate">{getCleanTitle(block)}</span>
+                          </div>
+                        </div>
                       </div>
-                      {renderActionBtn(block, false)}
+                      {renderActionBtn(block, isNext)}
+                    </div>
+                  );
+                })}
+
+                {upcomingBlocks.length === 0 && !upNextBlock && (
+                  <div className="px-4 py-6 text-center text-xs text-[var(--text-muted)]">
+                    All tasks completed for today. Great work!
+                  </div>
+                )}
+
+                {showCompleted &&
+                  completedBlocks.map((block) => (
+                    <div key={block.id} className="px-4 sm:px-5 py-2.5 flex items-center gap-3 opacity-55">
+                      <button
+                        type="button"
+                        onClick={() => onToggleBlock(block.id)}
+                        className="text-[var(--accent-text)] shrink-0"
+                        aria-label={`Unmark ${block.title}`}
+                      >
+                        <CheckCircle2 className="w-5 h-5" />
+                      </button>
+                      <span className="font-mono text-xs w-11 shrink-0 tabular-nums">{block.startTime}</span>
+                      <span className="text-xs line-through truncate">{getCleanTitle(block)}</span>
                     </div>
                   ))}
-
-                  {showCompleted &&
-                    completedBlocks.map((block) => (
-                      <div key={block.id} className="px-4 py-2.5 flex items-center gap-3 opacity-50">
-                        <button
-                          type="button"
-                          onClick={() => onToggleBlock(block.id)}
-                          className="text-[var(--accent-text)] shrink-0"
-                          aria-label={`Unmark ${block.title}`}
-                        >
-                          <CheckCircle2 className="w-4 h-4" />
-                        </button>
-                        <span className="font-mono text-xs w-11 shrink-0 tabular-nums">{block.startTime}</span>
-                        <span className="text-xs line-through truncate">{getCleanTitle(block)}</span>
-                      </div>
-                    ))}
-                </div>
               </div>
             </div>
           </div>
