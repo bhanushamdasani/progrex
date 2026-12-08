@@ -67,7 +67,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
           </button>
           <button
             onClick={() => onStartWorkout(selectedDay)}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold px-4 py-2 text-sm transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold px-4 py-2 text-sm transition-colors"
           >
             <Play className="w-4 h-4 fill-current" /> At the Gym → Start
           </button>

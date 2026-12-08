@@ -335,9 +335,9 @@ export function App() {
                 <button
                   key={t.id}
                   onClick={() => navigate(t.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
                     active
-                      ? 'bg-emerald-500 text-slate-950'
+                      ? 'bg-[#C8F135] text-black'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
                 >
@@ -474,8 +474,8 @@ export function App() {
             <button
               key={t.id}
               onClick={() => navigate(t.id)}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-semibold ${
-                active ? 'text-emerald-400' : 'text-[var(--text-muted)]'
+              className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-bold ${
+                active ? 'text-[#C8F135]' : 'text-[var(--text-muted)]'
               }`}
             >
               <Icon className="w-5 h-5" />

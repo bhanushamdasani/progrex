@@ -136,7 +136,7 @@ export const DashboardPage: React.FC<Props> = ({
           ) : (
             <button
               onClick={() => onStartWorkout(dayOfWeek)}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold px-4 py-2 text-xs sm:text-sm transition-colors"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold px-4 py-2 text-xs sm:text-sm transition-colors"
             >
               <Play className="w-4 h-4 fill-current" />
               {todayPlan.isRecoveryDay ? 'Log Recovery' : `Start ${todayPlan.dayName}`}

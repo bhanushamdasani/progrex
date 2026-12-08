@@ -31,9 +31,9 @@ interface Props {
 
 const SLOTS: MealSlot[] = ['Breakfast', 'Lunch', 'Pre-Workout', 'Post-Workout', 'Dinner', 'Snacks'];
 
-function openGoogleAiMode(query: string) {
+function openRecipeAndCalorieSearch(query: string) {
   haptic('tap');
-  const url = `https://www.google.com/search?udm=50&q=${encodeURIComponent(query)}`;
+  const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
@@ -51,7 +51,6 @@ export const DietPlannerPage: React.FC<Props> = ({
   const [tab, setTab] = useState<'weekly' | 'log' | 'db'>('weekly');
   const [selectedDay, setSelectedDay] = useState<number>(todayIdx);
   const [toast, setToast] = useState<string | null>(null);
-  const [aiQuery, setAiQuery] = useState('');
 
   const targets = calculateNutritionTargets(state.profile);
   const dayLog = state.nutritionLogs[today] ?? {
@@ -150,54 +149,27 @@ export const DietPlannerPage: React.FC<Props> = ({
         <div className="inline-flex rounded-full bg-[var(--surface)] border border-[var(--border)] p-1 self-start">
           <button
             onClick={() => setTab('weekly')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${
-              tab === 'weekly' ? 'bg-emerald-500 text-slate-950' : 'text-[var(--text-muted)]'
-            }`}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${tab === 'weekly' ? 'bg-emerald-500 text-slate-950' : 'text-[var(--text-muted)]'
+              }`}
           >
             <CalendarDays className="w-3.5 h-3.5" /> 7-Day Menu
           </button>
           <button
             onClick={() => setTab('log')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${
-              tab === 'log' ? 'bg-emerald-500 text-slate-950' : 'text-[var(--text-muted)]'
-            }`}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${tab === 'log' ? 'bg-emerald-500 text-slate-950' : 'text-[var(--text-muted)]'
+              }`}
           >
             <ListChecks className="w-3.5 h-3.5" /> Log ({totals.kcal})
           </button>
           <button
             onClick={() => setTab('db')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${
-              tab === 'db' ? 'bg-emerald-500 text-slate-950' : 'text-[var(--text-muted)]'
-            }`}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold ${tab === 'db' ? 'bg-emerald-500 text-slate-950' : 'text-[var(--text-muted)]'
+              }`}
           >
             <Database className="w-3.5 h-3.5" /> Foods ({allFoods.length})
           </button>
         </div>
       </div>
-
-      {/* Direct Google AI Mode Bar for Recipes & Calories */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (aiQuery.trim()) openGoogleAiMode(aiQuery.trim());
-        }}
-        className="card p-3 flex items-center gap-2"
-      >
-        <Sparkles className="w-4 h-4 text-blue-400 shrink-0 ml-1" />
-        <input
-          type="text"
-          value={aiQuery}
-          onChange={(e) => setAiQuery(e.target.value)}
-          placeholder="Ask Google AI Mode for any Indian recipe, calories, or healthy swap..."
-          className="flex-1 bg-transparent text-xs sm:text-sm focus:outline-none"
-        />
-        <button
-          type="submit"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 font-semibold px-3 py-1.5 text-xs shrink-0"
-        >
-          Google AI <ExternalLink className="w-3 h-3" />
-        </button>
-      </form>
 
       {toast && (
         <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-4 py-2.5 text-xs font-semibold text-emerald-300 flex items-center gap-2">
@@ -215,11 +187,10 @@ export const DietPlannerPage: React.FC<Props> = ({
                 <button
                   key={d.dayIndex}
                   onClick={() => setSelectedDay(d.dayIndex)}
-                  className={`text-left rounded-xl px-3 py-2.5 border transition-colors ${
-                    active
-                      ? 'bg-emerald-500/15 border-emerald-500 text-[var(--text)]'
-                      : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)] hover:border-slate-500/40'
-                  }`}
+                  className={`text-left rounded-xl px-3 py-2.5 border transition-colors ${active
+                    ? 'bg-emerald-500/15 border-emerald-500 text-[var(--text)]'
+                    : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)] hover:border-slate-500/40'
+                    }`}
                 >
                   <div className="text-xs font-bold flex items-center justify-between">
                     <span>{d.dayName.slice(0, 3)}</span>
@@ -271,14 +242,14 @@ export const DietPlannerPage: React.FC<Props> = ({
           <div className="space-y-3">
             {activeDayPlan.meals.map((meal) => {
               const macros = computeMealMacros(meal);
-              const aiPrompt = `Low-calorie high-protein Indian vegetarian recipe and exact calorie/macro breakdown for ${meal.title} (${meal.prepNote})`;
+              const aiPrompt = `${meal.title} healthy Indian vegetarian recipe calories protein macros`;
 
               return (
                 <div key={`${activeDayPlan.dayIndex}-${meal.slot}`} className="card p-4 sm:p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400">
-                        <Clock className="w-3 h-3" /> {meal.time}
+                      <span className="inline-flex items-center gap-1 text-xs font-mono font-semibold px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] text-[var(--text)]">
+                        <Clock className="w-3 h-3 text-[#C8F135]" /> {meal.time}
                       </span>
                       <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                         {meal.slot}
@@ -287,21 +258,21 @@ export const DietPlannerPage: React.FC<Props> = ({
 
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-mono tabular-nums text-[var(--text-muted)]">
-                        {macros.kcal} kcal · <strong className="text-emerald-400">{macros.protein}g P</strong>
+                        {macros.kcal} kcal · <strong className="text-[#C8F135]">{macros.protein}g P</strong>
                       </span>
                       <button
-                        onClick={() => openGoogleAiMode(aiPrompt)}
-                        title="Open recipe & deep calorie breakdown in Google AI Mode"
-                        className="inline-flex items-center gap-1 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 text-xs font-semibold px-2.5 py-1.5"
+                        onClick={() => openRecipeAndCalorieSearch(aiPrompt)}
+                        title="Search Google (AI Overview + all recipe & calorie references)"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] text-xs font-semibold px-2.5 py-1.5"
                       >
-                        <Sparkles className="w-3 h-3" /> Recipe AI
+                        <Sparkles className="w-3 h-3 text-[#C8F135]" /> Recipe &amp; Info <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" />
                       </button>
                       <button
                         onClick={() => {
                           onApplyPlannedMeal(today, meal);
                           showToast(`Logged ${meal.slot} (${macros.protein}g P)`);
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-xs font-semibold px-3 py-1.5"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#C8F135] hover:opacity-90 text-black text-xs font-bold px-3 py-1.5"
                       >
                         <Plus className="w-3.5 h-3.5" /> Log
                       </button>
@@ -388,9 +359,8 @@ export const DietPlannerPage: React.FC<Props> = ({
                   <button
                     key={s}
                     onClick={() => setActiveSlot(s)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium ${
-                      activeSlot === s ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-[var(--surface-elevated)] text-[var(--text-muted)]'
-                    }`}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium ${activeSlot === s ? 'bg-emerald-500 text-slate-950 font-semibold' : 'bg-[var(--surface-elevated)] text-[var(--text-muted)]'
+                      }`}
                   >
                     {s}
                   </button>
@@ -414,11 +384,10 @@ export const DietPlannerPage: React.FC<Props> = ({
                       setSelectedFood(food);
                       setGrams(food.servingSize);
                     }}
-                    className={`w-full text-left rounded-xl px-3 py-2 text-xs border transition-colors ${
-                      selectedFood.id === food.id
-                        ? 'bg-emerald-500/10 border-emerald-500/40'
-                        : 'bg-[var(--surface-elevated)] border-transparent hover:border-[var(--border)]'
-                    }`}
+                    className={`w-full text-left rounded-xl px-3 py-2 text-xs border transition-colors ${selectedFood.id === food.id
+                      ? 'bg-emerald-500/10 border-emerald-500/40'
+                      : 'bg-[var(--surface-elevated)] border-transparent hover:border-[var(--border)]'
+                      }`}
                   >
                     <div className="font-semibold">{food.name}</div>
                     <div className="text-[var(--text-muted)] mt-0.5 tabular-nums">
@@ -526,10 +495,10 @@ export const DietPlannerPage: React.FC<Props> = ({
                     <td className="p-3">{f.fibre}g</td>
                     <td className="p-3 text-right">
                       <button
-                        onClick={() => openGoogleAiMode(`Nutritional benefits, calories and healthy Indian weight-loss recipe using ${f.name}`)}
-                        className="inline-flex items-center gap-1 text-blue-400 hover:underline font-medium"
+                        onClick={() => openRecipeAndCalorieSearch(`${f.name} nutrition calories protein weight loss benefits`)}
+                        className="inline-flex items-center gap-1 text-[#C8F135] hover:underline font-medium"
                       >
-                        Ask AI <ExternalLink className="w-3 h-3" />
+                        Search <ExternalLink className="w-3 h-3" />
                       </button>
                     </td>
                   </tr>
