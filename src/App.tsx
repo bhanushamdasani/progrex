@@ -18,6 +18,7 @@ import { calculateReadiness, generateDynamicScheduleForWakeTime, timeToMinutes }
 import { generateWorkoutPlanForProfile } from './utils/planGenerator';
 import { getTodayISO } from './data/defaultData';
 import { WelcomeOnboarding } from './components/WelcomeOnboarding';
+import { ProgrexLogo } from './components/ProgrexLogo';
 
 import { DashboardPage } from './pages/DashboardPage';
 import { WorkoutPlannerPage } from './pages/WorkoutPlannerPage';
@@ -96,6 +97,10 @@ export function App() {
   useEffect(() => {
     if (!state) return;
     document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', state.theme === 'dark' ? '#050507' : '#F4F5F7');
+    }
     saveAppState(state);
   }, [state]);
 
@@ -115,6 +120,10 @@ export function App() {
     return (
       <WelcomeOnboarding
         initialProfile={state.profile}
+        theme={state.theme}
+        onToggleTheme={() =>
+          updateState((prev) => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }))
+        }
         onComplete={(updated) => {
           const today = getTodayISO();
           const generatedPlan = generateWorkoutPlanForProfile(updated);
@@ -417,11 +426,8 @@ export function App() {
       {/* Minimal Top Bar */}
       <header className="sticky top-0 z-30 bg-[var(--bg)]/85 backdrop-blur-xl border-b border-[var(--border)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <button onClick={() => navigate('dashboard')} className="flex items-center gap-2.5 text-left">
-            <img src="/icon.svg" alt="PROGREX" className="w-7 h-7 rounded-lg" />
-            <span className="font-display font-extrabold text-sm tracking-wider">
-              PROGRE<span className="text-[#C8F135]">X</span>
-            </span>
+          <button onClick={() => navigate('dashboard')} className="flex items-center text-left">
+            <ProgrexLogo size="sm" />
           </button>
 
           {/* Desktop 5 Core Tabs */}

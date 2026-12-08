@@ -10,6 +10,10 @@
   --border: rgba(15, 23, 42, 0.11);
   --text: #0A0D12;
   --text-muted: #525B6C;
+  --accent: #84CC16;
+  --accent-text: #4D7C0F;
+  --accent-soft: rgba(132, 204, 22, 0.14);
+  --accent-border: rgba(101, 163, 13, 0.35);
 }
 
 .dark {
@@ -20,6 +24,10 @@
   --border: rgba(255, 255, 255, 0.11);
   --text: #FFFFFF;
   --text-muted: #A1A7B3;
+  --accent: #C8F135;
+  --accent-text: #C8F135;
+  --accent-soft: rgba(200, 241, 53, 0.12);
+  --accent-border: rgba(200, 241, 53, 0.3);
 }
 
 @layer base {
