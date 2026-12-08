@@ -33,9 +33,9 @@ function getDb() {
 export function createInitialAppState(): AppState {
   const today = getTodayISO();
   return {
-    schemaVersion: 5,
+    schemaVersion: 6,
     theme: 'dark',
-    profile: DEFAULT_PROFILE,
+    profile: { ...DEFAULT_PROFILE, onboardingCompleted: false },
     workoutPlan: DEFAULT_WORKOUT_PLAN,
     workoutSessions: [],
     activeSession: null,
@@ -67,13 +67,19 @@ export function createInitialAppState(): AppState {
 
 function migrateState(stored: AppState): AppState {
   const base = createInitialAppState();
-  const merged = { ...base, ...stored };
+  const merged = {
+    ...base,
+    ...stored,
+    profile: { ...base.profile, ...(stored.profile ?? {}) }
+  };
   const needsPlanUpgrade =
-    (stored.schemaVersion ?? 1) < 5 || !merged.workoutPlan?.[0]?.title?.startsWith('Warrior');
+    (stored.schemaVersion ?? 1) < 6 || !merged.workoutPlan?.[0]?.title;
   if (needsPlanUpgrade) {
-    merged.schemaVersion = 5;
-    merged.workoutPlan = DEFAULT_WORKOUT_PLAN;
-    merged.profile = { ...merged.profile, onboardingCompleted: true };
+    merged.schemaVersion = 6;
+    if (!stored.workoutPlan?.[0]?.title?.startsWith('Warrior') && merged.profile.trainingMode === 'gym') {
+      merged.workoutPlan = DEFAULT_WORKOUT_PLAN;
+    }
+    merged.profile.onboardingCompleted = true;
   }
   return merged;
 }

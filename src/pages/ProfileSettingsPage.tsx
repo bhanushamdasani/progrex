@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
-import { AppState, EquipmentType, UserProfile } from '../types';
+import { AppState, EquipmentType, HomeEquipment, TrainingMode, UserProfile } from '../types';
 import { calculateNutritionTargets } from '../utils/calculations';
 import { exportStateAsJson } from '../utils/storage';
-import { CheckCircle2, Download, Moon, Sun } from 'lucide-react';
+import { CheckCircle2, Download, Moon, RotateCcw, Sun } from 'lucide-react';
 
 interface Props {
   state: AppState;
   onUpdateProfile: (profile: UserProfile) => void;
   onToggleTheme: () => void;
   onImportState: (newState: AppState) => void;
+  onRerunOnboarding: () => void;
 }
 
 const ALL_EQUIPMENT: EquipmentType[] = [
@@ -34,7 +35,8 @@ export const ProfileSettingsPage: React.FC<Props> = ({
   state,
   onUpdateProfile,
   onToggleTheme,
-  onImportState
+  onImportState,
+  onRerunOnboarding
 }) => {
   const [form, setForm] = useState<UserProfile>(state.profile);
   const [saved, setSaved] = useState(false);
@@ -85,13 +87,21 @@ export const ProfileSettingsPage: React.FC<Props> = ({
           </p>
         </div>
 
-        <button
-          onClick={onToggleTheme}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] px-4 py-2 text-sm font-medium"
-        >
-          {state.theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-violet-400" />}
-          {state.theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onRerunOnboarding}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface)] border border-[var(--border)] px-3.5 py-2 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> New Account / Setup
+          </button>
+          <button
+            onClick={onToggleTheme}
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--surface)] border border-[var(--border)] px-4 py-2 text-sm font-medium"
+          >
+            {state.theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-violet-400" />}
+            {state.theme === 'dark' ? 'Light' : 'Dark'}
+          </button>
+        </div>
       </div>
 
       <form onSubmit={handleSave} className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-5 space-y-5">
@@ -129,6 +139,59 @@ export const ProfileSettingsPage: React.FC<Props> = ({
             <input type="number" step="10" value={form.foodBudgetINRPerDay} onChange={(e) => setForm({ ...form, foodBudgetINRPerDay: Number(e.target.value) })} className="mt-1 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text)] tabular-nums" />
           </label>
         </div>
+
+        {/* Sex & Training Mode */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <label className="text-[var(--text-muted)]">
+            Sex (BMR &amp; Nutrition)
+            <select
+              value={form.sex}
+              onChange={(e) => setForm({ ...form, sex: e.target.value as 'male' | 'female' })}
+              className="mt-1 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text)]"
+            >
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </label>
+          <label className="text-[var(--text-muted)]">
+            Training Mode (Auto-Updates Workout Plan)
+            <select
+              value={form.trainingMode}
+              onChange={(e) => setForm({ ...form, trainingMode: e.target.value as TrainingMode })}
+              className="mt-1 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--text)]"
+            >
+              <option value="gym">Commercial Gym</option>
+              <option value="home">Home Workout</option>
+              <option value="mix">Hybrid (Gym + Home Mix)</option>
+            </select>
+          </label>
+        </div>
+
+        {(form.trainingMode === 'home' || form.trainingMode === 'mix') && (
+          <div className="space-y-2">
+            <div className="text-xs font-semibold text-[var(--text-muted)]">Available Home Equipment</div>
+            <div className="flex flex-wrap gap-2">
+              {(['bodyweight', 'chair_bench', 'dumbbells', 'bands', 'pullup_bar'] as HomeEquipment[]).map((heq) => {
+                const active = form.homeEquipment.includes(heq);
+                return (
+                  <button
+                    type="button"
+                    key={heq}
+                    onClick={() => {
+                      const next = active ? form.homeEquipment.filter((x) => x !== heq) : [...form.homeEquipment, heq];
+                      setForm({ ...form, homeEquipment: next.length ? next : ['bodyweight'] });
+                    }}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border ${
+                      active ? 'bg-[#C8F135]/15 border-[#C8F135] text-[#C8F135]' : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
+                    }`}
+                  >
+                    {heq.replace('_', ' / ')}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Calorie & Protein Overrides */}
         <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-4 space-y-3">

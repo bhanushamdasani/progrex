@@ -47,6 +47,9 @@ export type EquipmentType =
   | 'Assisted Pull-up Machine'
   | 'Bodyweight';
 
+export type TrainingMode = 'gym' | 'home' | 'mix';
+export type HomeEquipment = 'bodyweight' | 'dumbbells' | 'bands' | 'pullup_bar' | 'chair_bench';
+
 export interface UserProfile {
   name: string;
   age: number;
@@ -56,6 +59,8 @@ export interface UserProfile {
   targetWeightKg: number;
   experienceMonths: number;
   goal: 'fat_loss_recomp' | 'muscle_gain' | 'maintenance';
+  trainingMode: TrainingMode;
+  homeEquipment: HomeEquipment[];
   prefersCircuit: boolean;
   dietType: 'lacto_vegetarian' | 'vegan' | 'eggetarian';
   dailyStepTarget: number;

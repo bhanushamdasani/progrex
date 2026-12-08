@@ -194,8 +194,9 @@ export const DietPlannerPage: React.FC<Props> = ({
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Indian Vegetarian Diet</h1>
           <p className="text-xs text-[var(--text-muted)] mt-0.5">
-            Zero-repeat 7-day menu · Target <strong className="text-[var(--text)]">{targets.calorieTarget} kcal</strong> &amp;{' '}
+            {state.profile.sex === 'female' ? 'Female' : 'Male'} Target: <strong className="text-[var(--text)]">{targets.calorieTarget} kcal</strong> ·{' '}
             <strong className="text-emerald-400">{targets.proteinGrams}g protein</strong>
+            {state.profile.sex === 'female' && ' · Focus on iron-rich Kala Chana, Palak & Sprouts + Calcium'}
           </p>
         </div>
 

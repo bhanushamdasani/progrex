@@ -15,7 +15,9 @@ import { EXERCISES } from './data/exercises';
 import { INDIAN_VEG_FOODS } from './data/foods';
 import { PlannedMeal } from './data/weeklyDietPlan';
 import { calculateReadiness, generateDynamicScheduleForWakeTime, timeToMinutes } from './utils/calculations';
-import { DEFAULT_WORKOUT_PLAN, getTodayISO } from './data/defaultData';
+import { generateWorkoutPlanForProfile } from './utils/planGenerator';
+import { getTodayISO } from './data/defaultData';
+import { WelcomeOnboarding } from './components/WelcomeOnboarding';
 
 import { DashboardPage } from './pages/DashboardPage';
 import { WorkoutPlannerPage } from './pages/WorkoutPlannerPage';
@@ -108,6 +110,32 @@ export function App() {
   const updateState = (updater: (prev: AppState) => AppState) => {
     setState((prev) => (prev ? updater(prev) : prev));
   };
+
+  if (!state.profile.onboardingCompleted) {
+    return (
+      <WelcomeOnboarding
+        initialProfile={state.profile}
+        onComplete={(updated) => {
+          const today = getTodayISO();
+          const generatedPlan = generateWorkoutPlanForProfile(updated);
+          const dyn = generateDynamicScheduleForWakeTime(updated.wakeTime, updated);
+          updateState((prev) => ({
+            ...prev,
+            profile: updated,
+            workoutPlan: generatedPlan,
+            routineBlocksByDate: { ...prev.routineBlocksByDate, [today]: dyn.blocks },
+            bodyMetrics: {
+              ...prev.bodyMetrics,
+              [today]: {
+                ...(prev.bodyMetrics[today] ?? { date: today, steps: 0 }),
+                weightKg: updated.weightKg
+              }
+            }
+          }));
+        }}
+      />
+    );
+  }
 
   const navigate = (nextPage: PageId) => {
     haptic('tap');
@@ -480,7 +508,10 @@ export function App() {
               onStartWorkout={handleStartWorkout}
               onSwapExercise={handleSwapExercise}
               onResetToSciencePlan={() =>
-                updateState((prev) => ({ ...prev, workoutPlan: DEFAULT_WORKOUT_PLAN }))
+                updateState((prev) => ({
+                  ...prev,
+                  workoutPlan: generateWorkoutPlanForProfile(prev.profile)
+                }))
               }
             />
           )}
@@ -528,11 +559,23 @@ export function App() {
           {page === 'profile-settings' && (
             <ProfileSettingsPage
               state={state}
-              onUpdateProfile={(profile: UserProfile) => updateState((prev) => ({ ...prev, profile }))}
+              onUpdateProfile={(profile: UserProfile) =>
+                updateState((prev) => ({
+                  ...prev,
+                  profile,
+                  workoutPlan: generateWorkoutPlanForProfile(profile)
+                }))
+              }
               onToggleTheme={() =>
                 updateState((prev) => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }))
               }
               onImportState={(newState: AppState) => setState(newState)}
+              onRerunOnboarding={() =>
+                updateState((prev) => ({
+                  ...prev,
+                  profile: { ...prev.profile, onboardingCompleted: false }
+                }))
+              }
             />
           )}
           </Suspense>

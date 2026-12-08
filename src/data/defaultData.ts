@@ -16,6 +16,8 @@ export const DEFAULT_PROFILE: UserProfile = {
   targetWeightKg: 85,
   experienceMonths: 2,
   goal: 'fat_loss_recomp',
+  trainingMode: 'gym',
+  homeEquipment: ['bodyweight', 'chair_bench'],
   prefersCircuit: true,
   dietType: 'lacto_vegetarian',
   dailyStepTarget: 8500,
