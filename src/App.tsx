@@ -425,7 +425,7 @@ export function App() {
     <div className="min-h-[100dvh] flex flex-col bg-[var(--bg)] text-[var(--text)]">
       {/* Minimal Top Bar */}
       <header className="sticky top-0 z-30 bg-[var(--bg)]/85 backdrop-blur-xl border-b border-[var(--border)]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <button onClick={() => navigate('dashboard')} className="flex items-center text-left">
             <ProgrexLogo size="sm" />
           </button>
@@ -493,7 +493,7 @@ export function App() {
 
       {/* Main Content */}
       <main className="flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-12">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
           <Suspense fallback={<div className="py-12 text-center text-xs text-[var(--text-muted)]">Loading...</div>}>
           {page === 'dashboard' && (
             <DashboardPage

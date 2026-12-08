@@ -95,7 +95,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
       )}
 
       {/* Minimal Mon-Sun Selector */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
         {state.workoutPlan.map((d) => {
           const active = selectedDay === d.dayIndex;
           const hasHiit = d.blocks.some((b) => b.exercises.some((e) => e.exerciseId.startsWith('hiit-')));
@@ -105,7 +105,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
               onClick={() => setSelectedDay(d.dayIndex)}
               className={`text-left rounded-xl px-3 py-2.5 border transition-colors ${
                 active
-                  ? 'bg-emerald-500/15 border-emerald-500 text-[var(--text)]'
+                  ? 'bg-[var(--accent-soft)] border-[#C8F135] text-[var(--text)]'
                   : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)] hover:border-slate-500/40'
               }`}
             >
@@ -127,7 +127,7 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-1">
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[#C8F135]/15 text-[#C8F135]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-[var(--accent-soft)] text-[var(--accent-text)]">
                 <Clock className="w-3 h-3" /> Gym {dynSchedule.gymStart}–{dynSchedule.gymEnd}
               </span>
               <span className="text-[11px] font-mono text-[var(--text-muted)]">
