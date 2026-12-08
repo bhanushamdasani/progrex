@@ -33,7 +33,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({ initialProfile, onComplete 
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] flex flex-col items-center justify-center p-4 sm:p-6">
+    <div className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] flex flex-col items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-lg space-y-6 animate-[fadeIn_0.45s_ease-out]">
         {/* Animated PROGREX Brand Hero */}
         <div className="text-center space-y-3">

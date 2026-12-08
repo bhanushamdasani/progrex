@@ -7,6 +7,7 @@ import {
   generateDynamicScheduleForWakeTime,
   getProgressionSuggestion
 } from './calculations';
+import { generateWorkoutPlanForProfile } from './planGenerator';
 import { DEFAULT_PROFILE } from '../data/defaultData';
 import { WorkoutSession } from '../types';
 
@@ -107,5 +108,39 @@ describe('AetherFit OS Core Calculations', () => {
     expect(late.mealTimes.Breakfast).toBe('10:30');
     expect(late.gymStart).toBe('16:00');
     expect(late.mealTimes.Dinner).toBe('20:00');
+  });
+
+  it('calculates lower BMR for female profile and generates Gym, Home, and Mix plans', () => {
+    const femaleTargets = calculateNutritionTargets({
+      ...DEFAULT_PROFILE,
+      sex: 'female',
+      weightKg: 65,
+      targetWeightKg: 58,
+      heightCm: 165
+    });
+    expect(femaleTargets.bmr).toBeLessThan(1500);
+    expect(femaleTargets.calorieTarget).toBeGreaterThanOrEqual(1800);
+
+    const homeBw = generateWorkoutPlanForProfile({
+      ...DEFAULT_PROFILE,
+      trainingMode: 'home',
+      homeEquipment: ['bodyweight']
+    });
+    expect(homeBw).toHaveLength(7);
+    expect(homeBw[0].title).toContain('Zero-Equipment');
+
+    const homeDb = generateWorkoutPlanForProfile({
+      ...DEFAULT_PROFILE,
+      trainingMode: 'home',
+      homeEquipment: ['bodyweight', 'dumbbells']
+    });
+    expect(homeDb[0].title).toContain('Dumbbell');
+
+    const mixPlan = generateWorkoutPlanForProfile({
+      ...DEFAULT_PROFILE,
+      trainingMode: 'mix'
+    });
+    expect(mixPlan[0].title).toContain('Warrior');
+    expect(mixPlan[4].title).toContain('Home');
   });
 });
