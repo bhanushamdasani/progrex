@@ -17,7 +17,8 @@ import {
   Database,
   Sparkles,
   ExternalLink,
-  Utensils
+  Utensils,
+  Share2
 } from 'lucide-react';
 
 interface Props {
@@ -132,6 +133,49 @@ export const DietPlannerPage: React.FC<Props> = ({
     showToast(`Added ${selectedFood.name} to ${activeSlot}`);
   };
 
+  const handleShareDayPlan = async () => {
+    haptic('tap');
+    const lines: string[] = [
+      `🍽️ *${activeDayPlan.dayName} Vegetarian Diet Plan*`,
+      `(${dayPlanTotals.kcal} kcal · ${dayPlanTotals.protein}g Protein)`,
+      ''
+    ];
+    activeDayPlan.meals.forEach((meal) => {
+      lines.push(`*${meal.time} — ${meal.slot}: ${meal.title}*`);
+      meal.items.forEach((item) => {
+        const food = allFoods.find((f) => f.id === item.foodId);
+        if (food) {
+          const stateLabel = food.state === 'raw_dry' ? 'raw/dry' : 'cooked';
+          lines.push(`  • ${food.name}: ${item.grams}g/ml (${stateLabel})`);
+        }
+      });
+      lines.push(`  _Note: ${meal.prepNote}_`);
+      lines.push('');
+    });
+
+    const text = lines.join('\n');
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `${activeDayPlan.dayName} Diet Plan`,
+          text
+        });
+        showToast(`Shared ${activeDayPlan.dayName} diet plan!`);
+        return;
+      } catch {
+        // User cancelled or share unsupported; fall back to clipboard
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(`Copied ${activeDayPlan.dayName} diet plan! Paste directly in WhatsApp.`);
+    } catch {
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    }
+  };
+
   const pct = (val: number, max: number) => Math.min(100, Math.round((val / Math.max(1, max)) * 100));
 
   return (
@@ -228,15 +272,24 @@ export const DietPlannerPage: React.FC<Props> = ({
               </div>
             </div>
 
-            <button
-              onClick={() => {
-                onApplyFullDayPlan(today, activeDayPlan.meals);
-                showToast(`Logged all ${activeDayPlan.dayName} meals to Today!`);
-              }}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold px-4 py-2.5 text-xs sm:text-sm shrink-0"
-            >
-              <Utensils className="w-4 h-4" /> Log Full Day
-            </button>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                onClick={handleShareDayPlan}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-[var(--text)] font-semibold px-3.5 py-2.5 text-xs sm:text-sm"
+                title="Share meal list & quantities (WhatsApp / Copy)"
+              >
+                <Share2 className="w-4 h-4 text-[#C8F135]" /> Share Plan
+              </button>
+              <button
+                onClick={() => {
+                  onApplyFullDayPlan(today, activeDayPlan.meals);
+                  showToast(`Logged all ${activeDayPlan.dayName} meals to Today!`);
+                }}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold px-4 py-2.5 text-xs sm:text-sm"
+              >
+                <Utensils className="w-4 h-4" /> Log Full Day
+              </button>
+            </div>
           </div>
 
           <div className="space-y-3">
