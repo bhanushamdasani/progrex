@@ -368,6 +368,20 @@ export function App() {
     });
   };
 
+  const handleToggleRoutineBlock = (date: string, blockId: string) => {
+    haptic('tap');
+    updateState((prev) => {
+      const blocks = prev.routineBlocksByDate[date] ?? [];
+      return {
+        ...prev,
+        routineBlocksByDate: {
+          ...prev.routineBlocksByDate,
+          [date]: blocks.map((b) => (b.id === blockId ? { ...b, completed: !b.completed } : b))
+        }
+      };
+    });
+  };
+
   const isWorkoutTab = page === 'workout-planner' || page === 'active-workout';
 
   return (
@@ -457,6 +471,7 @@ export function App() {
               onQuickAddWater={(d) => handleAddWater(getTodayISO(), d)}
               onApplyPlannedMeal={(date, meal) => handleApplyPlannedMeals(date, [meal])}
               onClockInWake={handleClockInWake}
+              onToggleBlock={(blockId) => handleToggleRoutineBlock(getTodayISO(), blockId)}
             />
           )}
           {page === 'workout-planner' && (

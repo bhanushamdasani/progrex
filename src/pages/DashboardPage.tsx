@@ -12,18 +12,17 @@ import {
 import { getTodayISO } from '../data/defaultData';
 import { ActivityRings } from '../components/ActivityRings';
 import {
-  Flame,
   Footprints,
-  ArrowRight,
   AlertTriangle,
   CheckCircle2,
+  Circle,
   Droplets,
   Scale,
   Play,
-  Utensils,
-  Plus,
   Sunrise,
-  Dumbbell
+  Dumbbell,
+  Utensils,
+  Moon
 } from 'lucide-react';
 
 interface Props {
@@ -35,6 +34,7 @@ interface Props {
   onQuickAddWater: (deltaLiters: number) => void;
   onApplyPlannedMeal: (date: string, meal: PlannedMeal) => void;
   onClockInWake: (wakeHHMM: string) => void;
+  onToggleBlock: (blockId: string) => void;
 }
 
 export const DashboardPage: React.FC<Props> = ({
@@ -45,7 +45,8 @@ export const DashboardPage: React.FC<Props> = ({
   onQuickAddSteps,
   onQuickAddWater,
   onApplyPlannedMeal,
-  onClockInWake
+  onClockInWake,
+  onToggleBlock
 }) => {
   const today = getTodayISO();
   const now = new Date();
@@ -82,13 +83,31 @@ export const DashboardPage: React.FC<Props> = ({
   );
   const dynSchedule = generateDynamicScheduleForWakeTime(clockedWake ?? state.profile.wakeTime, state.profile);
 
+  // Use today's synced routine blocks sorted chronologically
+  const flowBlocks = [...(state.routineBlocksByDate[today] ?? dynSchedule.blocks)].sort(
+    (a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
+  );
   const currentMin = now.getHours() * 60 + now.getMinutes();
-  const nextMeal =
-    todayDiet.meals.find((m) => {
-      const logged = (state.nutritionLogs[today]?.meals[m.slot]?.length ?? 0) > 0;
-      const mMin = timeToMinutes(dynSchedule.mealTimes[m.slot] ?? m.time);
-      return !logged && mMin >= currentMin - 60;
-    }) ?? todayDiet.meals[0];
+
+  // Helper to check if a routine block is automatically completed via actual logs
+  const isBlockAutoDone = (title: string, category: string, manualDone: boolean) => {
+    if (manualDone) return true;
+    if (category === 'gym' && todayWorkoutDone) return true;
+    const t = title.toLowerCase();
+    if (t.includes('breakfast') && (state.nutritionLogs[today]?.meals.Breakfast?.length ?? 0) > 0) return true;
+    if (t.includes('lunch') && (state.nutritionLogs[today]?.meals.Lunch?.length ?? 0) > 0) return true;
+    if (t.includes('pre-workout') && (state.nutritionLogs[today]?.meals['Pre-Workout']?.length ?? 0) > 0) return true;
+    if (t.includes('post-workout') && (state.nutritionLogs[today]?.meals['Post-Workout']?.length ?? 0) > 0) return true;
+    if (t.includes('dinner') && (state.nutritionLogs[today]?.meals.Dinner?.length ?? 0) > 0) return true;
+    return false;
+  };
+
+  // Find the first uncompleted block that isn't far in the past (or first uncompleted overall)
+  const upNextId =
+    flowBlocks.find((b) => !isBlockAutoDone(b.title, b.category, b.completed) && timeToMinutes(b.endTime) >= currentMin)?.id ??
+    flowBlocks.find((b) => !isBlockAutoDone(b.title, b.category, b.completed))?.id;
+
+  const doneCount = flowBlocks.filter((b) => isBlockAutoDone(b.title, b.category, b.completed)).length;
 
   const trainingPercent = todayWorkoutDone
     ? 100
@@ -111,9 +130,19 @@ export const DashboardPage: React.FC<Props> = ({
         );
   const sleepPercent = Math.min(100, Math.round((readiness.totalSleepHours / 7.5) * 100));
 
+  const getMatchingMealForBlock = (title: string): PlannedMeal | undefined => {
+    const t = title.toLowerCase();
+    if (t.includes('breakfast')) return todayDiet.meals.find((m) => m.slot === 'Breakfast');
+    if (t.includes('lunch')) return todayDiet.meals.find((m) => m.slot === 'Lunch');
+    if (t.includes('pre-workout')) return todayDiet.meals.find((m) => m.slot === 'Pre-Workout');
+    if (t.includes('post-workout')) return todayDiet.meals.find((m) => m.slot === 'Post-Workout');
+    if (t.includes('dinner')) return todayDiet.meals.find((m) => m.slot === 'Dinner');
+    return undefined;
+  };
+
   return (
     <div className="space-y-5">
-      {/* Focused Header */}
+      {/* Header + Wake Clock-In */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#C8F135]">
@@ -124,7 +153,6 @@ export const DashboardPage: React.FC<Props> = ({
           </h1>
         </div>
 
-        {/* Compact Clock-In Status / Controls */}
         {clockedWake && !editingWake ? (
           <button
             onClick={() => setEditingWake(true)}
@@ -132,10 +160,10 @@ export const DashboardPage: React.FC<Props> = ({
           >
             <Sunrise className="w-3.5 h-3.5 text-[#C8F135]" />
             <span className="font-mono font-semibold">Woke {clockedWake}</span>
-            <span className="text-[var(--text-muted)]">· Gym {dynSchedule.gymStart} · Bed {dynSchedule.bedtime}</span>
+            <span className="text-[var(--text-muted)]">· Tap to adjust</span>
           </button>
         ) : (
-          <div className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-[var(--surface)] border border-[#C8F135]/40 p-2 self-start sm:self-auto">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-[var(--surface)] border border-[#C8F135]/50 p-2 self-start sm:self-auto">
             <Sunrise className="w-4 h-4 text-[#C8F135] ml-1" />
             <button
               onClick={() => {
@@ -178,7 +206,6 @@ export const DashboardPage: React.FC<Props> = ({
         )}
       </div>
 
-      {/* Low Recovery Warning (only when needed) */}
       {readiness.label === 'Low Recovery' && (
         <div className="rounded-xl bg-rose-500/10 border border-rose-500/25 px-4 py-3 flex items-center gap-3 text-xs">
           <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
@@ -189,7 +216,7 @@ export const DashboardPage: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Hero: 4 Rings + Right-Now Insight */}
+      {/* Rings + Quick Daily Logs */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div className="lg:col-span-7 card p-5">
           <ActivityRings
@@ -222,176 +249,153 @@ export const DashboardPage: React.FC<Props> = ({
           />
         </div>
 
-        {/* Single Clear Focus Card */}
-        <div className="lg:col-span-5 card p-5 flex flex-col justify-between gap-4">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                Today’s Insight
-              </span>
-              <span className="text-xs font-mono font-semibold text-[#C8F135]">
-                Readiness {readiness.score}/100
+        {/* Hands-On Quick Log Stack */}
+        <div className="lg:col-span-5 flex flex-col justify-between gap-2.5">
+          <div className="card px-4 py-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Scale className="w-4 h-4 text-[#38BDF8]" />
+              <input
+                type="number"
+                step="0.1"
+                value={weightInput}
+                onChange={(e) => setWeightInput(e.target.value)}
+                className="w-16 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] px-2 py-1 text-xs font-mono tabular-nums"
+                aria-label="Weight in kg"
+              />
+              <span className="text-xs text-[var(--text-muted)]">
+                kg {latestWeight ? `(7d: ${latestWeight.avg7})` : ''}
               </span>
             </div>
-            <p className="text-sm font-medium leading-relaxed">{readiness.recommendation}</p>
-            <div className="text-xs text-[var(--text-muted)] tabular-nums pt-1">
-              Weight: <strong className="text-[var(--text)]">{latestWeight?.weightKg ?? state.profile.weightKg} kg</strong>
-              {latestWeight ? ` (7d avg ${latestWeight.avg7} kg)` : ''} · Caffeine cutoff <strong className="text-[var(--text)]">{dynSchedule.caffeineCutoff}</strong>
+            <button
+              onClick={() => {
+                const v = parseFloat(weightInput);
+                if (v > 30 && v < 250) onQuickLogWeight(v);
+              }}
+              className="rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-xs font-bold px-3 py-1.5"
+            >
+              Log
+            </button>
+          </div>
+
+          <div className="card px-4 py-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs">
+              <Footprints className="w-4 h-4 text-[#C8F135]" />
+              <span className="font-mono font-bold tabular-nums">{todaySteps.toLocaleString()}</span>
+              <span className="text-[var(--text-muted)]">steps</span>
+            </div>
+            <div className="flex gap-1.5">
+              <button onClick={() => onQuickAddSteps(1000)} className="rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold px-2.5 py-1">+1k</button>
+              <button onClick={() => onQuickAddSteps(2500)} className="rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold px-2.5 py-1">+2.5k</button>
             </div>
           </div>
 
-          <div className="card-elevated p-3 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-[11px] font-semibold text-[#C8F135]">
-                Next Meal · {dynSchedule.mealTimes[nextMeal.slot] ?? nextMeal.time}
-              </div>
-              <div className="text-xs font-semibold truncate mt-0.5">{nextMeal.title}</div>
+          <div className="card px-4 py-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs">
+              <Droplets className="w-4 h-4 text-[#38BDF8]" />
+              <span className="font-mono font-bold tabular-nums">{todayWater.toFixed(2)}</span>
+              <span className="text-[var(--text-muted)]">/ {targets.waterLiters} L</span>
             </div>
-            <button
-              onClick={() => onApplyPlannedMeal(today, nextMeal)}
-              className="rounded-lg bg-[#C8F135] text-black font-bold px-3 py-1.5 text-xs shrink-0"
-            >
-              + Log
-            </button>
+            <div className="flex gap-1.5">
+              <button onClick={() => onQuickAddWater(0.25)} className="rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold px-2.5 py-1">+250</button>
+              <button onClick={() => onQuickAddWater(0.5)} className="rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold px-2.5 py-1">+500</button>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Hands-On Quick Log Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="card px-4 py-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Scale className="w-4 h-4 text-[#38BDF8]" />
-            <input
-              type="number"
-              step="0.1"
-              value={weightInput}
-              onChange={(e) => setWeightInput(e.target.value)}
-              className="w-16 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] px-2 py-1 text-xs font-mono tabular-nums"
-              aria-label="Weight in kg"
+      {/* STRUCTURED / THINGS-INSPIRED TODAY'S FLOW TO-DO TIMELINE */}
+      <div className="card p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div>
+            <h2 className="text-base font-bold">Today’s Flow — What’s Next</h2>
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
+              {doneCount} of {flowBlocks.length} completed · Caffeine cutoff {dynSchedule.caffeineCutoff} · Bedtime {dynSchedule.bedtime}
+            </p>
+          </div>
+          <div className="h-2 w-28 rounded-full bg-[var(--surface-muted)] overflow-hidden">
+            <div
+              className="h-full bg-[#C8F135] transition-all duration-300"
+              style={{ width: `${flowBlocks.length ? Math.round((doneCount / flowBlocks.length) * 100) : 0}%` }}
             />
-            <span className="text-xs text-[var(--text-muted)]">kg</span>
-          </div>
-          <button
-            onClick={() => {
-              const v = parseFloat(weightInput);
-              if (v > 30 && v < 250) onQuickLogWeight(v);
-            }}
-            className="rounded-lg bg-[var(--surface-elevated)] hover:bg-[var(--surface-muted)] border border-[var(--border)] text-xs font-bold px-3 py-1.5"
-          >
-            Log
-          </button>
-        </div>
-
-        <div className="card px-4 py-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs">
-            <Footprints className="w-4 h-4 text-[#C8F135]" />
-            <span className="font-mono font-bold tabular-nums">{todaySteps.toLocaleString()}</span>
-            <span className="text-[var(--text-muted)]">steps</span>
-          </div>
-          <div className="flex gap-1.5">
-            <button onClick={() => onQuickAddSteps(1000)} className="rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold px-2.5 py-1">+1k</button>
-            <button onClick={() => onQuickAddSteps(2500)} className="rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold px-2.5 py-1">+2.5k</button>
           </div>
         </div>
 
-        <div className="card px-4 py-3 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs">
-            <Droplets className="w-4 h-4 text-[#38BDF8]" />
-            <span className="font-mono font-bold tabular-nums">{todayWater.toFixed(2)}</span>
-            <span className="text-[var(--text-muted)]">/ {targets.waterLiters} L</span>
-          </div>
-          <div className="flex gap-1.5">
-            <button onClick={() => onQuickAddWater(0.25)} className="rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold px-2.5 py-1">+250</button>
-            <button onClick={() => onQuickAddWater(0.5)} className="rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold px-2.5 py-1">+500</button>
-          </div>
-        </div>
-      </div>
+        <div className="space-y-2">
+          {flowBlocks.map((block) => {
+            const done = isBlockAutoDone(block.title, block.category, block.completed);
+            const isUpNext = block.id === upNextId;
+            const mealMatch = getMatchingMealForBlock(block.title);
+            const isGym = block.category === 'gym';
 
-      {/* Today's 2 Core Action Cards: Workout + Diet */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Today's Workout */}
-        <div className="card p-5 flex flex-col justify-between gap-4">
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#C8F135]">
-                <Dumbbell className="w-3.5 h-3.5" /> Today’s Workout · {dynSchedule.gymStart}
-              </span>
-              <span className="text-xs font-mono text-[var(--text-muted)]">~{todayPlan.estimatedDurationMin} min</span>
-            </div>
-            <h2 className="text-lg font-bold leading-snug">{todayPlan.title}</h2>
-            <p className="text-xs text-[var(--text-muted)] leading-relaxed">{todayPlan.cardioPrescription}</p>
-          </div>
-
-          <div className="flex items-center gap-2.5 pt-2 border-t border-[var(--border)]">
-            {state.activeSession ? (
-              <button
-                onClick={() => onNavigate('active-workout')}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 text-black font-bold py-2.5 text-sm"
+            return (
+              <div
+                key={block.id}
+                className={`rounded-xl px-3.5 py-3 border transition-all flex items-center justify-between gap-3 ${
+                  isUpNext
+                    ? 'bg-[var(--surface-elevated)] border-l-4 border-l-[#C8F135] border-[var(--border)]'
+                    : done
+                      ? 'bg-[var(--surface-elevated)]/35 border-transparent opacity-55'
+                      : 'bg-[var(--surface-elevated)] border-[var(--border)]'
+                }`}
               >
-                <Play className="w-4 h-4 fill-current" /> Resume Active Session
-              </button>
-            ) : (
-              <button
-                onClick={() => onStartWorkout(dayOfWeek)}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold py-2.5 text-sm"
-              >
-                <Play className="w-4 h-4 fill-current" /> {todayWorkoutDone ? 'Train Again' : 'Start Workout'}
-              </button>
-            )}
-            <button
-              onClick={() => onNavigate('workout-planner')}
-              className="inline-flex items-center gap-1 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3.5 py-2.5 text-xs font-semibold"
-            >
-              Plan <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Today's Meals */}
-        <div className="card p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#FB923C]">
-              <Utensils className="w-3.5 h-3.5" /> Today’s Meals
-            </span>
-            <button
-              onClick={() => onNavigate('diet-planner')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)]"
-            >
-              <Flame className="w-3.5 h-3.5 text-[#FB923C]" />
-              <span className="tabular-nums">{todayNutrition.kcal}/{targets.calorieTarget} kcal</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <div className="space-y-1.5">
-            {todayDiet.meals.map((meal) => {
-              const slotLogged = (state.nutritionLogs[today]?.meals[meal.slot]?.length ?? 0) > 0;
-              return (
-                <div
-                  key={meal.slot}
-                  className="card-elevated px-3 py-2 flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="font-mono text-[11px] font-semibold text-[#38BDF8] shrink-0">
-                      {dynSchedule.mealTimes[meal.slot] ?? meal.time}
-                    </span>
-                    <span className="text-xs font-medium truncate">{meal.title}</span>
-                  </div>
+                <div className="flex items-center gap-3 min-w-0">
                   <button
-                    onClick={() => onApplyPlannedMeal(today, meal)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold shrink-0 inline-flex items-center gap-1 ${
-                      slotLogged
-                        ? 'bg-[#C8F135]/15 text-[#C8F135]'
-                        : 'bg-[var(--surface)] border border-[var(--border)] hover:border-[#C8F135]/50'
-                    }`}
+                    type="button"
+                    onClick={() => onToggleBlock(block.id)}
+                    className={`shrink-0 ${done ? 'text-[#C8F135]' : 'text-[var(--text-muted)] hover:text-[#C8F135]'}`}
+                    aria-label={`Mark ${block.title} done`}
                   >
-                    {slotLogged ? <CheckCircle2 className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
-                    {slotLogged ? 'Done' : 'Log'}
+                    {done ? <CheckCircle2 className="w-5 h-5" /> : <Circle className="w-5 h-5" />}
                   </button>
+
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[#38BDF8] tabular-nums">
+                        {block.startTime}
+                      </span>
+                      {isUpNext && (
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#C8F135] text-black">
+                          Up Next
+                        </span>
+                      )}
+                      {isGym && <Dumbbell className="w-3.5 h-3.5 text-[#C8F135]" />}
+                      {mealMatch && <Utensils className="w-3.5 h-3.5 text-[#FB923C]" />}
+                      {block.category === 'sleep' && <Moon className="w-3.5 h-3.5 text-[#A78BFA]" />}
+                    </div>
+                    <div className={`text-sm font-semibold truncate mt-0.5 ${done ? 'line-through' : ''}`}>
+                      {mealMatch ? `${mealMatch.slot}: ${mealMatch.title}` : isGym ? todayPlan.title : block.title}
+                    </div>
+                  </div>
                 </div>
-              );
-            })}
+
+                {/* Direct 1-Tap Action Button Right on the Row */}
+                <div className="shrink-0">
+                  {isGym && !done && (
+                    <button
+                      onClick={() => (state.activeSession ? onNavigate('active-workout') : onStartWorkout(dayOfWeek))}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#C8F135] text-black font-bold px-3 py-1.5 text-xs"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" /> {state.activeSession ? 'Resume' : 'Start'}
+                    </button>
+                  )}
+                  {mealMatch && !done && (
+                    <button
+                      onClick={() => onApplyPlannedMeal(today, mealMatch)}
+                      className="rounded-lg bg-[#FB923C]/15 hover:bg-[#FB923C]/25 text-[#FB923C] font-bold px-3 py-1.5 text-xs"
+                    >
+                      + Log Meal
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Final Bedtime Anchor */}
+          <div className="rounded-xl px-3.5 py-2.5 bg-[var(--surface-elevated)]/50 border border-[var(--border)] flex items-center gap-3 text-xs text-[var(--text-muted)]">
+            <Moon className="w-4 h-4 text-[#A78BFA] shrink-0" />
+            <span className="font-mono font-bold text-[var(--text)]">{dynSchedule.bedtime}</span>
+            <span>Target Lights Out · Protect 7+ hrs recovery sleep</span>
           </div>
         </div>
       </div>
