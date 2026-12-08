@@ -99,7 +99,7 @@ export function App() {
     document.documentElement.classList.toggle('dark', state.theme === 'dark');
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', state.theme === 'dark' ? '#050507' : '#F4F5F7');
+      metaTheme.setAttribute('content', state.theme === 'dark' ? '#14161A' : '#F4F5F7');
     }
     saveAppState(state);
   }, [state]);
