@@ -1,21 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#141821"/>
-      <stop offset="100%" stop-color="#07080B"/>
-    </linearGradient>
-    <linearGradient id="p" x1="164" y1="140" x2="360" y2="368" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#CBD5E1"/>
-    </linearGradient>
-    <linearGradient id="volt" x1="104" y1="252" x2="236" y2="322" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#D9FF54"/>
-      <stop offset="100%" stop-color="#9ED400"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
-  <rect x="16" y="16" width="480" height="480" rx="102" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
-  <path d="M198 142 H324 C372 142 398 172 390 218 C382 264 344 294 294 294 H240 L210 370 H156 L220 210 H296 C322 210 338 196 340 180 C342 164 328 154 302 154 H184 Z" fill="url(#p)"/>
-  <path d="M124 256 H220 L188 320 H92 Z" fill="url(#volt)"/>
-  <circle cx="386" cy="144" r="14" fill="#C8F135"/>
+  <rect width="512" height="512" rx="112" fill="#0B0D12"/>
+  <path d="M198 144 H322 C370 144 396 174 388 218 C380 264 342 292 294 292 H242 L212 368 H160 L222 212 H296 C322 212 336 198 338 182 C340 166 326 156 302 156 H184 Z" fill="#F8FAFC"/>
+  <path d="M128 256 H220 L190 318 H98 Z" fill="#C8F135"/>
 </svg>

@@ -3,22 +3,7 @@ import { HomeEquipment, TrainingMode, UserProfile } from '../types';
 import { calculateNutritionTargets } from '../utils/calculations';
 import { haptic } from '../utils/haptics';
 import { ProgrexLogo } from './ProgrexLogo';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Dumbbell,
-  Flame,
-  Home,
-  Layers,
-  Moon,
-  ShieldCheck,
-  Sparkles,
-  Sun,
-  TrendingUp,
-  User,
-  Zap
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Dumbbell, Home, Layers, Moon, Sun } from 'lucide-react';
 
 interface Props {
   initialProfile: UserProfile;
@@ -33,12 +18,6 @@ const HOME_EQUIP_OPTIONS: { id: HomeEquipment; label: string }[] = [
   { id: 'dumbbells', label: 'Dumbbells' },
   { id: 'bands', label: 'Resistance Bands' },
   { id: 'pullup_bar', label: 'Doorway Pull-Up Bar' }
-];
-
-const STEPS = [
-  { id: 1 as const, code: '01', label: 'Baseline' },
-  { id: 2 as const, code: '02', label: 'Training' },
-  { id: 3 as const, code: '03', label: 'Calibration' }
 ];
 
 export const WelcomeOnboarding: React.FC<Props> = ({
@@ -71,123 +50,82 @@ export const WelcomeOnboarding: React.FC<Props> = ({
   };
 
   return (
-    <div className="relative min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] flex flex-col overflow-x-hidden">
-      {/* Subtle ambient background glow */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[540px] h-[300px] rounded-full bg-[#C8F135]/15 dark:bg-[#C8F135]/12 blur-[120px]" />
-      </div>
-
-      {/* Minimal Top Bar */}
-      <header className="relative z-10 w-full max-w-2xl mx-auto px-4 sm:px-6 pt-4 flex items-center justify-between">
-        <ProgrexLogo size="sm" showBadge />
+    <div className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] flex flex-col">
+      {/* Top Bar */}
+      <header className="w-full max-w-xl mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between">
+        <ProgrexLogo size="sm" />
         <button
           type="button"
           onClick={() => {
             haptic('tap');
             onToggleTheme();
           }}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] shadow-sm"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text)]"
           aria-label="Toggle day or dark mode"
         >
           {theme === 'dark' ? (
             <>
-              <Sun className="w-3.5 h-3.5 text-amber-400" /> Day Mode
+              <Sun className="w-3.5 h-3.5" /> Day
             </>
           ) : (
             <>
-              <Moon className="w-3.5 h-3.5 text-indigo-500" /> Dark Mode
+              <Moon className="w-3.5 h-3.5" /> Dark
             </>
           )}
         </button>
       </header>
 
-      {/* Main Centered Container */}
-      <main className="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 py-6">
-        <div className="w-full max-w-xl space-y-5 animate-[fadeIn_0.45s_ease-out]">
-          {/* Brand Hero */}
-          <div className="text-center space-y-2.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent-text)] text-[11px] font-bold tracking-wider uppercase">
-              <Zap className="w-3 h-3" /> Adaptive Fitness OS
+      {/* Main Content */}
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-6">
+        <div className="w-full max-w-lg space-y-5 animate-[fadeIn_0.35s_ease-out]">
+          {/* Clean Progress Bar */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+              <span className="font-mono font-semibold">Step {step} of 3</span>
+              <span>
+                {step === 1 ? 'Your baseline' : step === 2 ? 'Training setup' : 'Goal & daily rhythm'}
+              </span>
             </div>
-            <div className="flex justify-center">
-              <ProgrexLogo size="lg" />
-            </div>
-            <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-md mx-auto">
-              Science-backed training, Indian nutrition &amp; wake-time rhythm — calibrated to your body.
-            </p>
-          </div>
-
-          {/* Premium 3-Step Segmented Stepper */}
-          <div className="grid grid-cols-3 gap-2">
-            {STEPS.map((s) => {
-              const active = step === s.id;
-              const done = step > s.id;
-              return (
-                <button
-                  type="button"
-                  key={s.id}
-                  onClick={() => {
-                    if (s.id <= step) {
-                      haptic('tap');
-                      setStep(s.id);
-                    }
-                  }}
-                  className={`rounded-xl px-3 py-2 border text-left transition-all ${
-                    active
-                      ? 'bg-[var(--surface)] border-[#C8F135] shadow-sm'
-                      : done
-                      ? 'bg-[var(--accent-soft)] border-[var(--accent-border)]'
-                      : 'bg-[var(--surface)]/60 border-[var(--border)] opacity-70'
+            <div className="grid grid-cols-3 gap-1.5">
+              {[1, 2, 3].map((s) => (
+                <div
+                  key={s}
+                  className={`h-1 rounded-full transition-colors ${
+                    step >= s ? 'bg-[#C8F135]' : 'bg-[var(--surface-muted)]'
                   }`}
-                >
-                  <div className="flex items-center justify-between text-[10px] font-mono font-bold">
-                    <span className={active || done ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'}>
-                      {s.code}
-                    </span>
-                    {done && <Check className="w-3 h-3 text-[var(--accent-text)]" />}
-                  </div>
-                  <div className="text-xs font-bold mt-0.5 truncate">{s.label}</div>
-                </button>
-              );
-            })}
+                />
+              ))}
+            </div>
           </div>
 
-          {/* Main Setup Card */}
-          <div className="card p-5 sm:p-7 space-y-5 shadow-xl">
+          {/* Card */}
+          <div className="card p-5 sm:p-6 space-y-5">
             {step === 1 && (
               <div className="space-y-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
-                      Step 1 of 3 · Personal Profile
-                    </div>
-                    <h2 className="text-xl font-bold mt-0.5">Build your baseline</h2>
-                  </div>
-                  <div className="px-2.5 py-1 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] text-[11px] font-mono tabular-nums text-[var(--text-muted)]">
-                    BMI <span className="text-[var(--text)] font-bold">{bmi}</span>
-                  </div>
+                <div className="flex items-baseline justify-between">
+                  <h1 className="text-xl font-bold tracking-tight">Tell us about yourself</h1>
+                  <span className="text-xs font-mono text-[var(--text-muted)] tabular-nums">
+                    BMI <strong className="text-[var(--text)]">{bmi}</strong>
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <label className="col-span-2 text-[var(--text-muted)] font-medium">
-                    Your Name
-                    <div className="relative mt-1.5">
-                      <User className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        type="text"
-                        value={form.name}
-                        onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        placeholder="e.g. Aarav / Priya"
-                        className="w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none pl-9 pr-3 py-2.5 text-sm text-[var(--text)] font-medium"
-                      />
-                    </div>
+                    Name
+                    <input
+                      type="text"
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      placeholder="Your name"
+                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)]"
+                    />
                   </label>
 
                   <div className="col-span-2">
                     <span className="text-[var(--text-muted)] font-medium block mb-1.5">
-                      Biological Sex <span className="opacity-70">(for BMR &amp; macro accuracy)</span>
+                      Sex (used for BMR &amp; calorie targets)
                     </span>
-                    <div className="grid grid-cols-2 gap-2.5">
+                    <div className="grid grid-cols-2 gap-2">
                       {(['male', 'female'] as const).map((sx) => {
                         const active = form.sex === sx;
                         return (
@@ -198,13 +136,12 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                               haptic('tap');
                               setForm({ ...form, sex: sx });
                             }}
-                            className={`py-2.5 rounded-xl text-xs font-bold capitalize border flex items-center justify-center gap-2 transition-all ${
+                            className={`py-2.5 rounded-xl text-xs font-semibold capitalize border transition-colors ${
                               active
-                                ? 'bg-[#C8F135] text-black border-[#C8F135] shadow-sm'
+                                ? 'bg-[#C8F135] text-black border-[#C8F135]'
                                 : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
                             }`}
                           >
-                            {active && <Check className="w-3.5 h-3.5" />}
                             {sx}
                           </button>
                         );
@@ -220,7 +157,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                       max={85}
                       value={form.age}
                       onChange={(e) => setForm({ ...form, age: Number(e.target.value) })}
-                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
+                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
                     />
                   </label>
 
@@ -232,7 +169,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                       max={230}
                       value={form.heightCm}
                       onChange={(e) => setForm({ ...form, heightCm: Number(e.target.value) })}
-                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
+                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
                     />
                   </label>
 
@@ -243,7 +180,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                       step="0.5"
                       value={form.weightKg}
                       onChange={(e) => setForm({ ...form, weightKg: Number(e.target.value) })}
-                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
+                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
                     />
                   </label>
 
@@ -254,20 +191,19 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                       step="0.5"
                       value={form.targetWeightKg}
                       onChange={(e) => setForm({ ...form, targetWeightKg: Number(e.target.value) })}
-                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
+                      className="mt-1.5 w-full rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] focus:border-[#C8F135] focus:outline-none px-3.5 py-2.5 text-sm text-[var(--text)] font-mono tabular-nums"
                     />
                   </label>
                 </div>
 
-                {/* Live Delta Preview */}
-                <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] px-3.5 py-2.5 flex items-center justify-between text-xs">
-                  <span className="text-[var(--text-muted)]">Target Trajectory</span>
-                  <span className="font-mono font-bold text-[var(--accent-text)]">
+                <div className="flex items-center justify-between text-xs pt-1 text-[var(--text-muted)]">
+                  <span>Weight goal</span>
+                  <span className="font-mono font-semibold text-[var(--accent-text)]">
                     {weightDelta === 0
-                      ? 'Body Recomposition'
+                      ? 'Maintain & recomposition'
                       : weightDelta < 0
-                      ? `${weightDelta} kg fat loss`
-                      : `+${weightDelta} kg lean gain`}
+                      ? `${weightDelta} kg`
+                      : `+${weightDelta} kg`}
                   </span>
                 </div>
 
@@ -277,43 +213,35 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                     haptic('tap');
                     setStep(2);
                   }}
-                  className="w-full rounded-xl bg-[#C8F135] hover:opacity-95 text-black font-bold py-3.5 text-sm inline-flex items-center justify-center gap-2 shadow-sm"
+                  className="w-full rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold py-3 text-sm inline-flex items-center justify-center gap-2"
                 >
-                  Continue to Training Setup <ArrowRight className="w-4 h-4" />
+                  Continue <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             )}
 
             {step === 2 && (
               <div className="space-y-4">
-                <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
-                    Step 2 of 3 · Environment &amp; Gear
-                  </div>
-                  <h2 className="text-xl font-bold mt-0.5">Where do you train?</h2>
-                </div>
+                <h1 className="text-xl font-bold tracking-tight">Where do you train?</h1>
 
                 <div className="grid grid-cols-1 gap-2.5">
                   {[
                     {
                       id: 'gym' as TrainingMode,
                       title: 'Commercial Gym',
-                      desc: 'Machines, cables, dumbbells & progressive overload',
-                      tag: 'FULL GEAR',
+                      desc: 'Machines, cables, dumbbells & cardio',
                       icon: Dumbbell
                     },
                     {
                       id: 'home' as TrainingMode,
                       title: 'Home Workout',
-                      desc: 'Smart alternatives tailored to your home gear',
-                      tag: 'ZERO COMMUTE',
+                      desc: 'Bodyweight, dumbbells, bands or chair',
                       icon: Home
                     },
                     {
                       id: 'mix' as TrainingMode,
-                      title: 'Hybrid (Gym + Home Mix)',
-                      desc: '3 Gym strength days + 3 Home conditioning days',
-                      tag: 'BEST OF BOTH',
+                      title: 'Gym + Home Mix',
+                      desc: '3 Gym days + 3 Home conditioning days',
                       icon: Layers
                     }
                   ].map((m) => {
@@ -327,27 +255,22 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                           haptic('tap');
                           setForm({ ...form, trainingMode: m.id });
                         }}
-                        className={`text-left rounded-xl p-3.5 border flex items-center gap-3.5 transition-all ${
+                        className={`text-left rounded-xl p-3.5 border flex items-center gap-3 transition-colors ${
                           active
-                            ? 'bg-[var(--accent-soft)] border-[#C8F135] text-[var(--text)] shadow-sm'
-                            : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--text-muted)]/40'
+                            ? 'bg-[var(--accent-soft)] border-[#C8F135] text-[var(--text)]'
+                            : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
                         }`}
                       >
                         <div
-                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                            active ? 'bg-[#C8F135] text-black' : 'bg-[var(--surface)] text-[var(--text-muted)]'
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                            active ? 'bg-[#C8F135] text-black' : 'bg-[var(--surface)]'
                           }`}
                         >
-                          <Icon className="w-5 h-5" />
+                          <Icon className="w-4 h-4" />
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-sm font-bold text-[var(--text)]">{m.title}</span>
-                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)]">
-                              {m.tag}
-                            </span>
-                          </div>
-                          <div className="text-xs text-[var(--text-muted)] mt-0.5">{m.desc}</div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-[var(--text)]">{m.title}</div>
+                          <div className="text-xs text-[var(--text-muted)]">{m.desc}</div>
                         </div>
                       </button>
                     );
@@ -355,9 +278,9 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                 </div>
 
                 {(form.trainingMode === 'home' || form.trainingMode === 'mix') && (
-                  <div className="space-y-2.5 pt-1 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3.5">
-                    <div className="text-xs font-semibold text-[var(--text)]">
-                      Select equipment available at home:
+                  <div className="space-y-2 pt-1">
+                    <div className="text-xs font-medium text-[var(--text-muted)]">
+                      Equipment available at home
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {HOME_EQUIP_OPTIONS.map((eq) => {
@@ -367,10 +290,10 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                             type="button"
                             key={eq.id}
                             onClick={() => toggleHomeEq(eq.id)}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                               active
-                                ? 'bg-[#C8F135] border-[#C8F135] text-black'
-                                : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                                ? 'bg-[#C8F135] border-[#C8F135] text-black font-semibold'
+                                : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
                             }`}
                           >
                             {active && <Check className="w-3 h-3" />}
@@ -399,9 +322,9 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                       haptic('tap');
                       setStep(3);
                     }}
-                    className="flex-1 rounded-xl bg-[#C8F135] hover:opacity-95 text-black font-bold py-3 text-sm inline-flex items-center justify-center gap-2 shadow-sm"
+                    className="flex-1 rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold py-3 text-sm inline-flex items-center justify-center gap-2"
                   >
-                    Continue to Calibration <ArrowRight className="w-4 h-4" />
+                    Continue <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -409,55 +332,39 @@ export const WelcomeOnboarding: React.FC<Props> = ({
 
             {step === 3 && (
               <div className="space-y-4">
-                <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
-                    Step 3 of 3 · Rhythm &amp; Fuel
-                  </div>
-                  <h2 className="text-xl font-bold mt-0.5">Final calibration</h2>
-                </div>
+                <h1 className="text-xl font-bold tracking-tight">Goal &amp; daily schedule</h1>
 
-                {/* Interactive Goal Cards */}
-                <div className="space-y-1.5">
-                  <span className="text-xs font-medium text-[var(--text-muted)]">Primary Goal</span>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {[
-                      { id: 'fat_loss_recomp' as const, label: 'Fat Loss', sub: 'Cut + retain muscle', icon: Flame },
-                      { id: 'muscle_gain' as const, label: 'Lean Gain', sub: 'Strength & size', icon: TrendingUp },
-                      { id: 'maintenance' as const, label: 'Stamina', sub: 'Maintain & perform', icon: ShieldCheck }
-                    ].map((g) => {
-                      const Icon = g.icon;
-                      const active = form.goal === g.id;
-                      return (
-                        <button
-                          type="button"
-                          key={g.id}
-                          onClick={() => {
-                            haptic('tap');
-                            setForm({ ...form, goal: g.id });
-                          }}
-                          className={`p-3 rounded-xl border text-left transition-all ${
-                            active
-                              ? 'bg-[var(--accent-soft)] border-[#C8F135]'
-                              : 'bg-[var(--surface-elevated)] border-[var(--border)]'
-                          }`}
-                        >
-                          <Icon
-                            className={`w-4 h-4 mb-1.5 ${
-                              active ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'
-                            }`}
-                          />
-                          <div className="text-xs font-bold">{g.label}</div>
-                          <div className="text-[10px] text-[var(--text-muted)]">{g.sub}</div>
-                        </button>
-                      );
-                    })}
-                  </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'fat_loss_recomp' as const, label: 'Fat Loss' },
+                    { id: 'muscle_gain' as const, label: 'Lean Gain' },
+                    { id: 'maintenance' as const, label: 'Stamina' }
+                  ].map((g) => {
+                    const active = form.goal === g.id;
+                    return (
+                      <button
+                        type="button"
+                        key={g.id}
+                        onClick={() => {
+                          haptic('tap');
+                          setForm({ ...form, goal: g.id });
+                        }}
+                        className={`py-2.5 px-2 rounded-xl border text-xs font-semibold transition-colors ${
+                          active
+                            ? 'bg-[#C8F135] text-black border-[#C8F135]'
+                            : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                        }`}
+                      >
+                        {g.label}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="space-y-1.5">
                     <label className="text-[var(--text-muted)] font-medium block">
-                      Typical Wake-Up Time
+                      Wake-Up Time
                       <input
                         type="time"
                         value={form.wakeTime}
@@ -519,31 +426,28 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                   </div>
                 </div>
 
-                {/* Live Macro Calibration Preview */}
-                <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3.5 grid grid-cols-3 gap-2 text-center">
+                {/* Daily Targets Preview */}
+                <div className="rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3 grid grid-cols-3 gap-2 text-center">
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Calories</div>
+                    <div className="text-[10px] text-[var(--text-muted)]">Calories</div>
                     <div className="text-sm font-mono font-bold text-[var(--accent-text)] tabular-nums">
                       {liveTargets.calorieTarget} kcal
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Protein</div>
+                    <div className="text-[10px] text-[var(--text-muted)]">Protein</div>
                     <div className="text-sm font-mono font-bold tabular-nums">{liveTargets.proteinGrams}g</div>
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Water</div>
+                    <div className="text-[10px] text-[var(--text-muted)]">Water</div>
                     <div className="text-sm font-mono font-bold tabular-nums">{liveTargets.waterLiters}L</div>
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] p-3 text-xs text-[var(--text-muted)] flex items-start gap-2">
-                  <Sparkles className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5" />
-                  <span>
-                    You can change your weight, equipment, Gym/Home/Mix mode, or schedule anytime in{' '}
-                    <strong className="text-[var(--text)]">Settings</strong> — your workouts &amp; diet update dynamically.
-                  </span>
-                </div>
+                <p className="text-xs text-[var(--text-muted)]">
+                  You can update your weight, equipment, Gym/Home/Mix mode, or schedule anytime in{' '}
+                  <strong className="text-[var(--text)]">Settings</strong> — your plan updates automatically.
+                </p>
 
                 <div className="flex gap-2.5">
                   <button
@@ -559,9 +463,9 @@ export const WelcomeOnboarding: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={finish}
-                    className="flex-1 rounded-xl bg-[#C8F135] hover:opacity-95 text-black font-bold py-3.5 text-sm inline-flex items-center justify-center gap-2 shadow-sm"
+                    className="flex-1 rounded-xl bg-[#C8F135] hover:opacity-90 text-black font-bold py-3 text-sm inline-flex items-center justify-center gap-2"
                   >
-                    Launch My PROGREX Plan <ArrowRight className="w-4 h-4" />
+                    Start Plan <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>
