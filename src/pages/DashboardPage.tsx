@@ -15,7 +15,6 @@ import {
   Flame,
   Footprints,
   Moon,
-  BookOpen,
   ArrowRight,
   AlertTriangle,
   CheckCircle2,
@@ -71,10 +70,6 @@ export const DashboardPage: React.FC<Props> = ({
 
   const todaySleep = state.sleepLogs[today];
   const readiness = calculateReadiness(todaySleep);
-
-  const todayStudyMin = state.studyLogs
-    .filter((l) => l.date === today)
-    .reduce((acc, l) => acc + l.minutes, 0);
 
   const routineBlocks = state.routineBlocksByDate[today] ?? [];
   const currentMin = now.getHours() * 60 + now.getMinutes();
@@ -236,9 +231,9 @@ export const DashboardPage: React.FC<Props> = ({
                 <div className="text-xs font-semibold truncate mt-0.5">{nextBlock.title}</div>
               </div>
               <button
-                onClick={() => onNavigate('routine-study')}
+                onClick={() => onNavigate('sleep-recovery')}
                 className="p-1.5 rounded-lg hover:bg-[var(--surface-muted)] text-[var(--text-muted)]"
-                aria-label="Open Routine"
+                aria-label="Open Sleep & Recovery"
               >
                 <ArrowRight className="w-4 h-4" />
               </button>
@@ -375,15 +370,15 @@ export const DashboardPage: React.FC<Props> = ({
           </div>
         </button>
 
-        <button onClick={() => onNavigate('routine-study')} className="card p-4 text-left hover:border-violet-500/40 transition-colors">
+        <button onClick={() => onNavigate('analytics')} className="card p-4 text-left hover:border-emerald-500/40 transition-colors">
           <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
-            <span>Study Focus</span>
-            <BookOpen className="w-4 h-4 text-violet-400" />
+            <span>Daily Steps</span>
+            <Footprints className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="mt-1.5 text-lg font-bold tabular-nums">
-            {(todayStudyMin / 60).toFixed(1)}h <span className="text-xs font-normal text-[var(--text-muted)]">/ {state.profile.studyTargetHours}h</span>
+            {todaySteps.toLocaleString()} <span className="text-xs font-normal text-[var(--text-muted)]">/ {state.profile.dailyStepTarget.toLocaleString()}</span>
           </div>
-          <div className="text-xs text-[var(--text-muted)] mt-0.5">6h daily deep-work target</div>
+          <div className="text-xs text-emerald-400 mt-0.5">{movementPercent}% of daily goal</div>
         </button>
 
         <button onClick={() => onNavigate('sleep-recovery')} className="card p-4 text-left hover:border-emerald-500/40 transition-colors">

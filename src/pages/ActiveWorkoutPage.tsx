@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AppState, Exercise, LoggedSet, WorkoutSession } from '../types';
 import { EXERCISES } from '../data/exercises';
-import { calculateReadiness, estimate1RM, getProgressionSuggestion } from '../utils/calculations';
+import { calculateReadiness, getProgressionSuggestion } from '../utils/calculations';
 import { haptic } from '../utils/haptics';
 import { playTimerChime } from '../utils/audioCue';
 import { ExerciseVisualModal } from '../components/ExerciseVisualModal';
@@ -18,8 +18,7 @@ import {
   XCircle,
   Sparkles,
   Eye,
-  Sun,
-  Calculator
+  Sun
 } from 'lucide-react';
 
 interface Props {
@@ -42,11 +41,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
 
   // Screen Wake Lock ("Keep Screen Awake" during workout)
   const [wakeLockActive, setWakeLockActive] = useState(false);
-
-  // Plate Calculator
-  const [plateOpen, setPlateOpen] = useState(false);
-  const [plateTargetKg, setPlateTargetKg] = useState(80);
-  const [barWeightKg, setBarWeightKg] = useState(20);
 
   // Built-in HIIT Interval Timer
   const [hiitOpen, setHiitOpen] = useState(false);
@@ -363,18 +357,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
           </button>
 
           <button
-            onClick={() => setPlateOpen(!plateOpen)}
-            className={`p-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1 ${
-              plateOpen
-                ? 'bg-blue-500/15 border-blue-500/40 text-blue-400'
-                : 'bg-[var(--surface-elevated)] border-[var(--border)] text-[var(--text-muted)]'
-            }`}
-            title="Plate Calculator"
-          >
-            <Calculator className="w-4 h-4" />
-          </button>
-
-          <button
             onClick={() => setHiitOpen(!hiitOpen)}
             className="rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold px-3 py-2 text-xs"
           >
@@ -397,58 +379,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
           </button>
         </div>
       </div>
-
-      {/* Plate Calculator Drawer */}
-      {plateOpen && (() => {
-        const perSide = Math.max(0, (plateTargetKg - barWeightKg) / 2);
-        const plates: number[] = [];
-        let rem = perSide;
-        for (const p of [25, 20, 15, 10, 5, 2.5, 1.25]) {
-          while (rem >= p - 0.01) {
-            plates.push(p);
-            rem -= p;
-          }
-        }
-        return (
-          <div className="card p-4 space-y-3 border-blue-500/30">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-blue-400 uppercase tracking-wider">
-                Plate Calculator (kg per side)
-              </span>
-              <div className="flex items-center gap-2 text-xs">
-                <label className="text-[var(--text-muted)]">Target:</label>
-                <input
-                  type="number"
-                  step="2.5"
-                  value={plateTargetKg}
-                  onChange={(e) => setPlateTargetKg(Number(e.target.value))}
-                  className="w-16 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] px-2 py-1 font-mono tabular-nums"
-                />
-                <label className="text-[var(--text-muted)]">Bar/Sled:</label>
-                <input
-                  type="number"
-                  step="5"
-                  value={barWeightKg}
-                  onChange={(e) => setBarWeightKg(Number(e.target.value))}
-                  className="w-16 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] px-2 py-1 font-mono tabular-nums"
-                />
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="text-[var(--text-muted)] mr-1">Each side ({perSide.toFixed(1)} kg):</span>
-              {plates.length > 0 ? (
-                plates.map((p, idx) => (
-                  <span key={idx} className="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-300 font-mono font-semibold">
-                    {p}kg
-                  </span>
-                ))
-              ) : (
-                <span className="text-[var(--text-muted)]">Bar/Sled only</span>
-              )}
-            </div>
-          </div>
-        );
-      })()}
 
       {/* HIIT Interval Timer */}
       {hiitOpen && (
@@ -558,11 +488,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
           const subId = def?.substitutions[0];
           const subDef = EXERCISES.find((e) => e.id === subId);
 
-          const bestEst1RM = Math.max(
-            0,
-            ...ex.sets.filter((s) => s.weightKg > 0 && s.reps > 0).map((s) => estimate1RM(s.weightKg, s.reps))
-          );
-
           return (
             <div
               key={`${ex.exerciseId}-${exIdx}`}
@@ -585,9 +510,6 @@ export const ActiveWorkoutPage: React.FC<Props> = ({
                     <h3 className="font-bold text-sm sm:text-base group-hover:text-emerald-400 transition-colors">{ex.exerciseName}</h3>
                     <div className="text-xs text-[var(--text-muted)]">
                       {ex.primaryMuscle} {def ? `· ${def.repRange[0]}–${def.repRange[1]} reps` : ''}
-                      {bestEst1RM > 0 && (
-                        <span className="ml-2 text-blue-400 font-mono">· Est 1RM {bestEst1RM}kg</span>
-                      )}
                     </div>
                   </div>
                 </button>

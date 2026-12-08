@@ -2,13 +2,10 @@ import React, { useEffect, useState } from 'react';
 import {
   AppState,
   BodyMetricLog,
-  FoodItem,
   LoggedFoodEntry,
   MealSlot,
   PageId,
-  RoutineBlock,
   SleepRecoveryLog,
-  StudySessionLog,
   UserProfile,
   WorkoutSession
 } from './types';
@@ -23,27 +20,21 @@ import { DEFAULT_WORKOUT_PLAN, getTodayISO } from './data/defaultData';
 import { DashboardPage } from './pages/DashboardPage';
 import { WorkoutPlannerPage } from './pages/WorkoutPlannerPage';
 import { ActiveWorkoutPage } from './pages/ActiveWorkoutPage';
-import { ExerciseLibraryPage } from './pages/ExerciseLibraryPage';
 import { DietPlannerPage } from './pages/DietPlannerPage';
-import { FoodDatabasePage } from './pages/FoodDatabasePage';
-import { RoutineStudyPage } from './pages/RoutineStudyPage';
 import { SleepRecoveryPage } from './pages/SleepRecoveryPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
-import { ResearchLibraryPage } from './pages/ResearchLibraryPage';
-import { AICoachPage } from './pages/AICoachPage';
 import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
 
 import {
   Home,
   Dumbbell,
   Utensils,
-  CalendarClock,
-  Sparkles,
+  Moon,
+  Scale,
   DownloadCloud,
   WifiOff,
   Settings,
-  Sun,
-  Moon
+  Sun
 } from 'lucide-react';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -51,23 +42,13 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-type Pillar = 'today' | 'train' | 'fuel' | 'life' | 'insights';
-
-const PILLARS: { id: Pillar; label: string; icon: React.ComponentType<{ className?: string }>; defaultPage: PageId }[] = [
-  { id: 'today', label: 'Today', icon: Home, defaultPage: 'dashboard' },
-  { id: 'train', label: 'Train', icon: Dumbbell, defaultPage: 'workout-planner' },
-  { id: 'fuel', label: 'Fuel', icon: Utensils, defaultPage: 'diet-planner' },
-  { id: 'life', label: 'Life', icon: CalendarClock, defaultPage: 'routine-study' },
-  { id: 'insights', label: 'Insights', icon: Sparkles, defaultPage: 'analytics' }
+const CORE_TABS: { id: PageId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'dashboard', label: 'Today', icon: Home },
+  { id: 'workout-planner', label: 'Workout', icon: Dumbbell },
+  { id: 'diet-planner', label: 'Diet', icon: Utensils },
+  { id: 'sleep-recovery', label: 'Sleep', icon: Moon },
+  { id: 'analytics', label: 'Weight', icon: Scale }
 ];
-
-function getPillarForPage(page: PageId): Pillar {
-  if (page === 'dashboard') return 'today';
-  if (page === 'workout-planner' || page === 'active-workout' || page === 'exercise-library') return 'train';
-  if (page === 'diet-planner' || page === 'food-database') return 'fuel';
-  if (page === 'routine-study' || page === 'sleep-recovery') return 'life';
-  return 'insights';
-}
 
 export function App() {
   const [state, setState] = useState<AppState | null>(null);
@@ -104,7 +85,7 @@ export function App() {
   if (!state) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--bg)] text-[var(--text-muted)] text-sm">
-        Loading AetherFit OS...
+        Loading AetherFit...
       </div>
     );
   }
@@ -333,53 +314,27 @@ export function App() {
     });
   };
 
-  const activePillar = getPillarForPage(page);
-
-  const subTabs: Record<Pillar, { id: PageId; label: string }[]> = {
-    today: [],
-    train: [
-      { id: 'workout-planner', label: 'Weekly Plan' },
-      { id: 'active-workout', label: state.activeSession ? 'Active Session ●' : 'Active Gym' },
-      { id: 'exercise-library', label: 'GIF Library (137)' }
-    ],
-    fuel: [
-      { id: 'diet-planner', label: '7-Day Veg Plan & Log' },
-      { id: 'food-database', label: 'Indian Food DB' }
-    ],
-    life: [
-      { id: 'routine-study', label: 'Routine & Study' },
-      { id: 'sleep-recovery', label: 'Sleep & Recovery' }
-    ],
-    insights: [
-      { id: 'analytics', label: 'Progress' },
-      { id: 'ai-coach', label: 'AI Coach' },
-      { id: 'research-library', label: 'Research' },
-      { id: 'profile-settings', label: 'Profile' }
-    ]
-  };
+  const isWorkoutTab = page === 'workout-planner' || page === 'active-workout';
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)]">
-      {/* Sleek Top Navigation Bar */}
+      {/* Minimal Top Bar */}
       <header className="sticky top-0 z-30 bg-[var(--bg)]/85 backdrop-blur-xl border-b border-[var(--border)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <button
-            onClick={() => navigate('dashboard')}
-            className="flex items-center gap-2.5 text-left"
-          >
+          <button onClick={() => navigate('dashboard')} className="flex items-center gap-2.5 text-left">
             <img src="/icon.svg" alt="AetherFit" className="w-7 h-7" />
             <span className="font-bold text-sm tracking-tight">AetherFit</span>
           </button>
 
-          {/* Desktop 5-Pillar Pill Nav */}
+          {/* Desktop 5 Core Tabs */}
           <nav className="hidden md:flex items-center gap-1 rounded-full bg-[var(--surface)] border border-[var(--border)] p-1">
-            {PILLARS.map((p) => {
-              const Icon = p.icon;
-              const active = activePillar === p.id;
+            {CORE_TABS.map((t) => {
+              const Icon = t.icon;
+              const active = t.id === 'workout-planner' ? isWorkoutTab : page === t.id;
               return (
                 <button
-                  key={p.id}
-                  onClick={() => navigate(p.defaultPage)}
+                  key={t.id}
+                  onClick={() => navigate(t.id)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                     active
                       ? 'bg-emerald-500 text-slate-950'
@@ -387,7 +342,7 @@ export function App() {
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
-                  <span>{p.label}</span>
+                  <span>{t.label}</span>
                 </button>
               );
             })}
@@ -430,25 +385,6 @@ export function App() {
             </button>
           </div>
         </div>
-
-        {/* Clean Sub-Navigation Pills (when inside Train / Fuel / Life / Insights) */}
-        {subTabs[activePillar].length > 0 && (
-          <div className="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto">
-            {subTabs[activePillar].map((st) => (
-              <button
-                key={st.id}
-                onClick={() => navigate(st.id)}
-                className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
-                  page === st.id
-                    ? 'bg-[var(--surface-elevated)] text-[var(--text)] border border-emerald-500/40 font-semibold'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-              >
-                {st.label}
-              </button>
-            ))}
-          </div>
-        )}
       </header>
 
       {/* Main Content */}
@@ -483,9 +419,6 @@ export function App() {
               onStartToday={() => handleStartWorkout((new Date().getDay() + 6) % 7)}
             />
           )}
-          {page === 'exercise-library' && (
-            <ExerciseLibraryPage availableEquipment={state.profile.availableEquipment} />
-          )}
           {page === 'diet-planner' && (
             <DietPlannerPage
               state={state}
@@ -494,28 +427,6 @@ export function App() {
               onApplyPlannedMeal={(date, meal) => handleApplyPlannedMeals(date, [meal])}
               onApplyFullDayPlan={(date, meals) => handleApplyPlannedMeals(date, meals)}
               onAddWater={handleAddWater}
-            />
-          )}
-          {page === 'food-database' && (
-            <FoodDatabasePage
-              customFoods={state.customFoods}
-              onAddCustomFood={(food: FoodItem) =>
-                updateState((prev) => ({ ...prev, customFoods: [...prev.customFoods, food] }))
-              }
-            />
-          )}
-          {page === 'routine-study' && (
-            <RoutineStudyPage
-              state={state}
-              onUpdateRoutine={(date: string, blocks: RoutineBlock[]) =>
-                updateState((prev) => ({
-                  ...prev,
-                  routineBlocksByDate: { ...prev.routineBlocksByDate, [date]: blocks }
-                }))
-              }
-              onAddStudyLog={(log: StudySessionLog) =>
-                updateState((prev) => ({ ...prev, studyLogs: [...prev.studyLogs, log] }))
-              }
             />
           )}
           {page === 'sleep-recovery' && (
@@ -541,8 +452,6 @@ export function App() {
               }
             />
           )}
-          {page === 'research-library' && <ResearchLibraryPage />}
-          {page === 'ai-coach' && <AICoachPage state={state} />}
           {page === 'profile-settings' && (
             <ProfileSettingsPage
               state={state}
@@ -556,21 +465,21 @@ export function App() {
         </div>
       </main>
 
-      {/* Mobile 5-Pillar Bottom Bar */}
+      {/* Mobile 5 Core Tabs */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)]/95 backdrop-blur-xl border-t border-[var(--border)] flex justify-around py-2 px-1">
-        {PILLARS.map((p) => {
-          const Icon = p.icon;
-          const active = activePillar === p.id;
+        {CORE_TABS.map((t) => {
+          const Icon = t.icon;
+          const active = t.id === 'workout-planner' ? isWorkoutTab : page === t.id;
           return (
             <button
-              key={p.id}
-              onClick={() => navigate(p.defaultPage)}
+              key={t.id}
+              onClick={() => navigate(t.id)}
               className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-semibold ${
                 active ? 'text-emerald-400' : 'text-[var(--text-muted)]'
               }`}
             >
               <Icon className="w-5 h-5" />
-              <span>{p.label}</span>
+              <span>{t.label}</span>
             </button>
           );
         })}
