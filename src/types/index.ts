@@ -111,6 +111,8 @@ export interface Exercise {
   easierVariation: string;
   harderVariation: string;
   substitutions: string[]; // exercise IDs
+  homeAlternativeId?: string;
+  gymAlternativeId?: string;
   svgType: 'press' | 'pull' | 'row' | 'legs' | 'curl' | 'core' | 'cardio' | 'shoulder';
   gifUrl?: string;
 }

@@ -4,6 +4,7 @@ import { EXERCISES } from '../data/exercises';
 import { RESEARCH_SOURCES } from '../data/research';
 import { ExerciseVisualModal } from '../components/ExerciseVisualModal';
 import { generateDynamicScheduleForWakeTime } from '../utils/calculations';
+import { switchDayToHome } from '../utils/planGenerator';
 import { getTodayISO } from '../data/defaultData';
 import {
   Play,
@@ -36,8 +37,10 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
   const [visualEx, setVisualEx] = useState<Exercise | null>(null);
   const [showScience, setShowScience] = useState(false);
   const [syncedToast, setSyncedToast] = useState(false);
+  const [homeOverride, setHomeOverride] = useState(false);
 
-  const plan = state.workoutPlan[selectedDay] ?? state.workoutPlan[0];
+  const rawPlan = state.workoutPlan[selectedDay] ?? state.workoutPlan[0];
+  const plan = homeOverride ? switchDayToHome(rawPlan, state.profile) : rawPlan;
   const jointAlert = state.profile.kneePainLevel >= 4 || state.profile.elbowPainLevel >= 4;
   const today = getTodayISO();
   const clockedWake = state.wakeClockInByDate?.[today];
@@ -65,7 +68,20 @@ export const WorkoutPlannerPage: React.FC<Props> = ({
             Tap any exercise to preview its animated GIF, posture, and muscles — then hit Start when you’re at the gym.
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {state.profile.trainingMode !== 'home' && !rawPlan.isRecoveryDay && (
+            <button
+              type="button"
+              onClick={() => setHomeOverride((v) => !v)}
+              className={`min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold active:scale-95 transition-all ${
+                homeOverride
+                  ? 'bg-[var(--accent-soft)] border-[#C6FF00] text-[var(--accent-text)]'
+                  : 'bg-[var(--surface)] border-[var(--border)] text-[var(--text-muted)]'
+              }`}
+            >
+              {homeOverride ? 'Using Home Equivalents' : 'Switch Today to Home'}
+            </button>
+          )}
           <button
             onClick={() => {
               onResetToSciencePlan();

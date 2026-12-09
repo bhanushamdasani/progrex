@@ -1,6 +1,61 @@
 import { UserProfile, WorkoutDayPlan } from '../types';
 import { DEFAULT_WORKOUT_PLAN } from '../data/defaultData';
 
+export const GYM_TO_HOME_EQUIVALENCE: Record<string, string> = {
+  'chest-press-machine': 'home-pushup',
+  'cable-chest-press': 'home-band-chest-press',
+  'lat-pulldown': 'home-doorway-pullup',
+  'seated-cable-row': 'home-band-row',
+  'assisted-pullup': 'home-doorway-pullup',
+  'shoulder-press-machine': 'home-pike-pushup',
+  'cable-face-pull': 'home-superman-ytw',
+  'cable-rope-pushdown': 'home-bench-dip',
+  'leg-press': 'home-bulgarian-split-squat',
+  'seated-leg-curl': 'home-single-leg-bridge',
+  'leg-extension': 'home-reverse-lunge',
+  'standing-calf-raise': 'home-calf-raise',
+  'ab-coaster': 'dead-bug-plank',
+  'incline-treadmill-walk': 'home-step-cardio',
+  'stationary-cycle': 'home-step-cardio',
+  'hiit-stationary-cycle': 'home-mountain-climber',
+  'hiit-incline-treadmill': 'home-mountain-climber'
+};
+
+/**
+ * 1-tap "Switch Today to Home" override: maps every Gym machine/cable exercise
+ * in a day's plan to its verified Home equivalent without breaking weekly muscle volume.
+ */
+export function switchDayToHome(day: WorkoutDayPlan, profile: UserProfile): WorkoutDayPlan {
+  const hasDB = profile.homeEquipment.includes('dumbbells');
+  const hasPullup = profile.homeEquipment.includes('pullup_bar');
+  const hasBands = profile.homeEquipment.includes('bands');
+  const hasChair = profile.homeEquipment.includes('chair_bench');
+
+  const resolveHomeId = (id: string): string => {
+    if (id === 'chest-press-machine' && hasDB) return 'db-neutral-press';
+    if (id === 'cable-chest-press' && !hasBands) return 'home-pushup';
+    if ((id === 'lat-pulldown' || id === 'assisted-pullup') && !hasPullup) {
+      return hasBands ? 'home-band-row' : 'home-towel-row';
+    }
+    if (id === 'seated-cable-row' && !hasBands) return hasDB ? 'db-row' : 'home-towel-row';
+    if (id === 'leg-press' && !hasChair) return 'home-reverse-lunge';
+    if (id === 'cable-rope-pushdown' && !hasChair) return 'home-pushup';
+    return GYM_TO_HOME_EQUIVALENCE[id] ?? id;
+  };
+
+  return {
+    ...day,
+    title: day.title.includes('(Home Override)') ? day.title : `${day.title} (Home Override)`,
+    blocks: day.blocks.map((b) => ({
+      ...b,
+      exercises: b.exercises.map((ex) => ({
+        ...ex,
+        exerciseId: resolveHomeId(ex.exerciseId)
+      }))
+    }))
+  };
+}
+
 /**
  * Generates a scientifically structured 7-day Workout Plan tailored to:
  * - Training Mode: 'gym' | 'home' | 'mix'

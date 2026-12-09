@@ -17,22 +17,22 @@
 }
 
 .dark {
-  --bg: #14161A;
-  --surface: #1C1F26;
-  --surface-elevated: #252932;
-  --surface-muted: #2E333E;
-  --border: rgba(255, 255, 255, 0.12);
-  --text: #F8FAFC;
-  --text-muted: #A7B0C0;
-  --accent: #C8F135;
-  --accent-text: #C8F135;
-  --accent-soft: rgba(200, 241, 53, 0.12);
-  --accent-border: rgba(200, 241, 53, 0.3);
+  --bg: #0A0B0E;
+  --surface: #14161C;
+  --surface-elevated: #1C1F27;
+  --surface-muted: #22252E;
+  --border: #22252E;
+  --text: #F4F5F7;
+  --text-muted: #8E939E;
+  --accent: #C6FF00;
+  --accent-text: #C6FF00;
+  --accent-soft: rgba(198, 255, 0, 0.12);
+  --accent-border: rgba(198, 255, 0, 0.3);
 }
 
 @layer base {
   body {
-    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: var(--bg);
     color: var(--text);
     -webkit-font-smoothing: antialiased;
@@ -40,7 +40,7 @@
   }
 
   h1, h2, h3 {
-    font-family: 'Outfit', 'DM Sans', system-ui, sans-serif;
+    font-family: 'Inter', system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
 

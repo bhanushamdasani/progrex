@@ -5,12 +5,15 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['Outfit', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Inter', 'system-ui', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
       },
       colors: {
-        volt: '#C8F135',
+        canvas: '#0A0B0E',
+        volt: '#C6FF00',
+        cyanAccent: '#00F0FF',
+        hairline: '#22252E',
         surface: {
           DEFAULT: 'var(--surface)',
           elevated: 'var(--surface-elevated)',
