@@ -73,6 +73,7 @@ export function App() {
   const [page, setPage] = useState<PageId>(getInitialTabFromUrl);
   const [isOffline, setIsOffline] = useState(!navigator.onLine);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
     loadAppState().then((loaded) => setState(loaded));
@@ -101,7 +102,10 @@ export function App() {
     if (metaTheme) {
       metaTheme.setAttribute('content', state.theme === 'dark' ? '#14161A' : '#F4F5F7');
     }
-    saveAppState(state);
+    const timer = window.setTimeout(() => {
+      saveAppState(state).then((ok) => setSaveError(!ok));
+    }, 350);
+    return () => window.clearTimeout(timer);
   }, [state]);
 
   if (!state) {
@@ -165,7 +169,9 @@ export function App() {
           .reverse()
           .find((s) => s.status === 'completed' && s.exercises.some((e) => e.exerciseId === item.exerciseId));
         const prevEx = prevSession?.exercises.find((e) => e.exerciseId === item.exerciseId);
-        const defaultWeight = prevEx?.sets[0]?.weightKg ?? (def?.equipment === 'Leg Press' ? 60 : 20);
+        const defaultWeight =
+          prevEx?.sets[0]?.weightKg ??
+          (def?.equipment === 'Leg Press' ? 60 : def?.equipment === 'Bodyweight' ? 0 : 20);
 
         return {
           exerciseId: item.exerciseId,
@@ -176,7 +182,7 @@ export function App() {
           sets: Array.from({ length: item.sets }, (_, idx) => ({
             id: `s-${Date.now()}-${item.exerciseId}-${idx}`,
             type: 'working' as const,
-            weightKg: defaultWeight,
+            weightKg: prevEx?.sets[idx]?.weightKg ?? defaultWeight,
             reps: item.repRange[0],
             rir: item.targetRIR,
             completed: false
@@ -494,6 +500,11 @@ export function App() {
       {/* Main Content */}
       <main className="flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-12">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+          {saveError && (
+            <div className="mb-4 rounded-xl bg-rose-500/10 border border-rose-500/25 px-4 py-2.5 text-xs text-rose-400">
+              Could not save locally (storage may be full). Export a backup in Settings.
+            </div>
+          )}
           <Suspense fallback={<div className="py-12 text-center text-xs text-[var(--text-muted)]">Loading...</div>}>
           {page === 'dashboard' && (
             <DashboardPage

@@ -12,7 +12,7 @@ import { DEFAULT_PROFILE } from '../data/defaultData';
 import { EXERCISES } from '../data/exercises';
 import { WorkoutSession } from '../types';
 
-describe('AetherFit OS Core Calculations', () => {
+describe('PROGREX Core Calculations', () => {
   it('calculates Mifflin-St Jeor BMR and sustainable fat-loss macros for baseline profile', () => {
     const res = calculateNutritionTargets(DEFAULT_PROFILE);
     // 10*110 + 6.25*183 - 5*23 + 5 = 1100 + 1143.75 - 115 + 5 = 2133.75 -> 2134

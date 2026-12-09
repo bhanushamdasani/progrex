@@ -3,10 +3,12 @@ import { AppState } from '../types';
 import { DEFAULT_PROFILE, DEFAULT_WORKOUT_PLAN, DEFAULT_ROUTINE_BLOCKS, DEFAULT_SAVED_MEALS, createInitialTodayMetrics, createInitialTodaySleep, getTodayISO } from '../data/defaultData';
 import { generateWorkoutPlanForProfile } from './planGenerator';
 
-const DB_NAME = 'aetherfit-os-db';
+const DB_NAME = 'progrex-db';
+const LEGACY_DB_NAME = 'aetherfit-os-db';
 const STORE_NAME = 'app_state';
 const STATE_KEY = 'singleton_v1';
-const LS_BACKUP_KEY = 'aetherfit_os_backup_v1';
+const LS_BACKUP_KEY = 'progrex_backup_v1';
+const LEGACY_LS_BACKUP_KEY = 'aetherfit_os_backup_v1';
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -85,11 +87,26 @@ export async function loadAppState(): Promise<AppState> {
       return migrateState(stored);
     }
   } catch {
-    // Fallback to localStorage if IndexedDB is unavailable
+    // Fallback to legacy DB / localStorage
+  }
+
+  // One-time migration from legacy aetherfit-os-db
+  try {
+    const legacyDb = await openDB(LEGACY_DB_NAME, 1);
+    if (legacyDb.objectStoreNames.contains(STORE_NAME)) {
+      const legacyStored = (await legacyDb.get(STORE_NAME, STATE_KEY)) as AppState | undefined;
+      if (legacyStored && legacyStored.profile) {
+        const migrated = migrateState(legacyStored);
+        await saveAppState(migrated);
+        return migrated;
+      }
+    }
+  } catch {
+    // Legacy DB does not exist
   }
 
   try {
-    const raw = localStorage.getItem(LS_BACKUP_KEY);
+    const raw = localStorage.getItem(LS_BACKUP_KEY) ?? localStorage.getItem(LEGACY_LS_BACKUP_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as AppState;
       if (parsed && parsed.profile) {
@@ -103,18 +120,22 @@ export async function loadAppState(): Promise<AppState> {
   return createInitialAppState();
 }
 
-export async function saveAppState(state: AppState): Promise<void> {
+export async function saveAppState(state: AppState): Promise<boolean> {
+  let savedAny = false;
   try {
     localStorage.setItem(LS_BACKUP_KEY, JSON.stringify(state));
+    savedAny = true;
   } catch {
-    // Ignore quota errors
+    // Ignore quota errors on localStorage fallback
   }
   try {
     const db = await getDb();
     await db.put(STORE_NAME, state, STATE_KEY);
+    savedAny = true;
   } catch {
     // IndexedDB unavailable
   }
+  return savedAny;
 }
 
 export function exportStateAsJson(state: AppState): void {
@@ -122,7 +143,7 @@ export function exportStateAsJson(state: AppState): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `aetherfit-backup-${getTodayISO()}.json`;
+  a.download = `progrex-backup-${getTodayISO()}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }
