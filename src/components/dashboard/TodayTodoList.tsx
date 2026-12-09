@@ -6,6 +6,7 @@ import { haptic } from '../../utils/haptics';
 interface Props {
   tasks: WakeSyncedTask[];
   completedIds: Record<string, boolean>;
+  currentTaskId?: string;
   onToggleTask: (taskId: string) => void;
   onOpenTask: (task: WakeSyncedTask) => void;
 }
@@ -13,6 +14,7 @@ interface Props {
 export const TodayTodoList: React.FC<Props> = ({
   tasks,
   completedIds,
+  currentTaskId,
   onToggleTask,
   onOpenTask
 }) => {
@@ -41,7 +43,7 @@ export const TodayTodoList: React.FC<Props> = ({
 
       <div className="divide-y divide-[var(--border)]">
         {pending.map((task, idx) => {
-          const isNext = idx === 0;
+          const isNext = currentTaskId ? task.id === currentTaskId : idx === 0;
           const actionText =
             task.kind === 'workout'
               ? 'Train'
@@ -57,7 +59,7 @@ export const TodayTodoList: React.FC<Props> = ({
             <div
               key={task.id}
               className={`min-h-[52px] px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 ${
-                isNext ? 'bg-[var(--accent-soft)]' : ''
+                isNext ? 'bg-[var(--accent-soft)] border-l-2 border-[#C6FF00]' : ''
               }`}
             >
               <button
@@ -85,6 +87,11 @@ export const TodayTodoList: React.FC<Props> = ({
                     {task.time}
                   </span>
                   <span className="text-sm font-medium truncate">{task.title}</span>
+                  {isNext && (
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#C6FF00] text-black shrink-0">
+                      Now
+                    </span>
+                  )}
                 </div>
                 <div className="text-xs text-[var(--text-muted)] truncate">{task.subtitle}</div>
               </button>

@@ -120,6 +120,36 @@ export async function loadAppState(): Promise<AppState> {
   return createInitialAppState();
 }
 
+export async function clearAllAppData(): Promise<AppState> {
+  try {
+    const db = await getDb();
+    await db.clear(STORE_NAME);
+  } catch {
+    // ignore IndexedDB clear errors
+  }
+  try {
+    localStorage.removeItem(LS_BACKUP_KEY);
+    localStorage.removeItem(LEGACY_LS_BACKUP_KEY);
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && (key.startsWith('progrex_') || key.startsWith('aetherfit_') || key.startsWith('schedule_offset_'))) {
+        localStorage.removeItem(key);
+      }
+    }
+  } catch {
+    // ignore localStorage errors
+  }
+  try {
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+  } catch {
+    // ignore CacheStorage errors
+  }
+  return createInitialAppState();
+}
+
 export async function saveAppState(state: AppState): Promise<boolean> {
   let savedAny = false;
   try {

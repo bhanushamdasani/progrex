@@ -3,11 +3,9 @@ import { AppState, PageId } from '../types';
 import { PlannedMeal, WEEKLY_DIET_PLAN } from '../data/weeklyDietPlan';
 import {
   calculateNutritionTargets,
-  calculateReadiness,
-  computeWeightSeries,
-  getDailyInsight,
   getWakeSyncedSchedule,
   sumNutritionDay,
+  timeToMinutes,
   WakeSyncedTask
 } from '../utils/calculations';
 import {
@@ -16,11 +14,8 @@ import {
   setScheduleOffsetForDate
 } from '../utils/storage';
 import { DashboardHeader } from '../components/dashboard/DashboardHeader';
-import { WakeAnchorBanner } from '../components/dashboard/WakeAnchorBanner';
 import { HeroActionCard } from '../components/dashboard/HeroActionCard';
 import { MacroGlanceCard } from '../components/dashboard/MacroGlanceCard';
-import { SmartInsightCard } from '../components/dashboard/SmartInsightCard';
-import { LifeTrendsStrip } from '../components/dashboard/LifeTrendsStrip';
 import { TodayTodoList } from '../components/dashboard/TodayTodoList';
 
 interface Props {
@@ -41,7 +36,6 @@ export const DashboardPage: React.FC<Props> = ({
   onStartWorkout,
   onQuickAddWater,
   onApplyPlannedMeal,
-  onClockInWake
 }) => {
   const today = getLogicalTodayISO();
   const now = new Date();
@@ -59,12 +53,6 @@ export const DashboardPage: React.FC<Props> = ({
   const targets = calculateNutritionTargets(state.profile);
   const todayNutrition = sumNutritionDay(state.nutritionLogs[today]);
   const todayWater = state.nutritionLogs[today]?.waterLiters ?? 0;
-
-  const weightSeries = computeWeightSeries(state.bodyMetrics);
-  const latestWeight = weightSeries[weightSeries.length - 1];
-
-  const todaySleep = state.sleepLogs[today];
-  const readiness = calculateReadiness(todaySleep);
 
   const clockedWake = state.wakeClockInByDate?.[today];
   const activeWake = clockedWake ?? state.profile.wakeTime ?? '07:15';
@@ -88,7 +76,10 @@ export const DashboardPage: React.FC<Props> = ({
     return map;
   }, [manualDone, state.bodyMetrics, state.nutritionLogs, today, todayWater, todayWorkoutDone]);
 
-  const upNextTask = tasks.find((t) => !completedIds[t.id]);
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const upNextTask =
+    tasks.find((t) => !completedIds[t.id] && timeToMinutes(t.time) >= nowMinutes - 45) ??
+    tasks.find((t) => !completedIds[t.id]);
 
   const handleToggleTask = (taskId: string) => {
     setManualDone((prev) => ({ ...prev, [taskId]: !completedIds[taskId] }));
@@ -143,20 +134,10 @@ export const DashboardPage: React.FC<Props> = ({
     }
   };
 
-  const insight = getDailyInsight({
-    proteinLogged: todayNutrition.protein,
-    proteinTarget: targets.proteinGrams,
-    kcalLogged: todayNutrition.kcal,
-    kcalTarget: targets.calorieTarget,
-    workoutDone: todayWorkoutDone,
-    readinessScore: readiness.score
-  });
-
-  const proteinPct = Math.min(100, Math.round((todayNutrition.protein / Math.max(1, targets.proteinGrams)) * 100));
   const streakDays = Math.max(1, Object.keys(state.wakeClockInByDate ?? {}).length);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <DashboardHeader
         name={state.profile.name}
         greeting={greeting}
@@ -166,14 +147,8 @@ export const DashboardPage: React.FC<Props> = ({
         onOpenProfile={() => onNavigate('profile-settings')}
       />
 
-      <WakeAnchorBanner
-        clockedWake={clockedWake}
-        offsetMinutes={offsetMinutes}
-        onClockInWake={onClockInWake}
-      />
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div className="lg:col-span-5 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-5 space-y-5">
           <HeroActionCard
             task={upNextTask}
             onQuickLog={handleQuickLog}
@@ -189,19 +164,13 @@ export const DashboardPage: React.FC<Props> = ({
             onAddWater={onQuickAddWater}
             onOpenAnalytics={() => onNavigate('analytics')}
           />
-          <SmartInsightCard insight={insight} />
         </div>
 
-        <div className="lg:col-span-7 space-y-4">
-          <LifeTrendsStrip
-            wakeTime={activeWake}
-            avgWeight7d={latestWeight?.avg7}
-            proteinConsistencyPct={proteinPct}
-            onOpenAnalytics={() => onNavigate('analytics')}
-          />
+        <div className="lg:col-span-7">
           <TodayTodoList
             tasks={tasks}
             completedIds={completedIds}
+            currentTaskId={upNextTask?.id}
             onToggleTask={handleToggleTask}
             onOpenTask={handleOpenTask}
           />

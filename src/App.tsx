@@ -9,7 +9,7 @@ import {
   UserProfile,
   WorkoutSession
 } from './types';
-import { loadAppState, saveAppState } from './utils/storage';
+import { clearAllAppData, loadAppState, saveAppState } from './utils/storage';
 import { haptic } from './utils/haptics';
 import { EXERCISES } from './data/exercises';
 import { INDIAN_VEG_FOODS } from './data/foods';
@@ -136,6 +136,7 @@ export function App() {
             ...prev,
             profile: updated,
             workoutPlan: generatedPlan,
+            wakeClockInByDate: { ...prev.wakeClockInByDate, [today]: updated.wakeTime },
             routineBlocksByDate: { ...prev.routineBlocksByDate, [today]: dyn.blocks },
             bodyMetrics: {
               ...prev.bodyMetrics,
@@ -587,12 +588,11 @@ export function App() {
                 updateState((prev) => ({ ...prev, theme: prev.theme === 'dark' ? 'light' : 'dark' }))
               }
               onImportState={(newState: AppState) => setState(newState)}
-              onRerunOnboarding={() =>
-                updateState((prev) => ({
-                  ...prev,
-                  profile: { ...prev.profile, onboardingCompleted: false }
-                }))
-              }
+              onRerunOnboarding={async () => {
+                const freshState = await clearAllAppData();
+                setPage('dashboard');
+                setState(freshState);
+              }}
             />
           )}
           </Suspense>
