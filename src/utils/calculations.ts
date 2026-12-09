@@ -432,3 +432,155 @@ export function generateWeeklyReview(
   parts.push(`Completed workouts logged: ${completedWorkouts.length}.`);
   return parts.join(' ');
 }
+
+export interface WakeSyncedTask {
+  id: string;
+  title: string;
+  subtitle: string;
+  time: string;
+  offsetMin: number;
+  kind: 'wake' | 'hydration' | 'meal' | 'workout' | 'bedtime';
+  mealSlot?: 'Breakfast' | 'Lunch' | 'Pre-Workout' | 'Dinner';
+  quickProtein?: number;
+  quickKcal?: number;
+}
+
+/**
+ * Generates wake-time anchored schedule items as minute offsets from wakeTimeStr,
+ * shifted by scheduleOffsetMinutes (+30m snooze).
+ */
+export function getWakeSyncedSchedule(
+  wakeTimeStr: string,
+  scheduleOffsetMinutes = 0,
+  workoutLabel = 'Push Day (Chest/Shoulders, 45 min)'
+): WakeSyncedTask[] {
+  const baseMin = timeToMinutes(wakeTimeStr || '07:15');
+  const shift = (offset: number, allowSnooze = true) =>
+    minutesToHHMM(baseMin + offset + (allowSnooze ? scheduleOffsetMinutes : 0));
+
+  return [
+    {
+      id: 'ws-wake',
+      title: 'Wake Up & Log Morning Weight',
+      subtitle: 'Step on scale after restroom',
+      time: shift(0, false),
+      offsetMin: 0,
+      kind: 'wake'
+    },
+    {
+      id: 'ws-hydration',
+      title: 'Morning Hydration (500 ml)',
+      subtitle: 'Electrolytes + water before coffee',
+      time: shift(15),
+      offsetMin: 15,
+      kind: 'hydration'
+    },
+    {
+      id: 'ws-breakfast',
+      title: 'Meal 1 — Breakfast',
+      subtitle: '42g Protein · 510 kcal',
+      time: shift(60),
+      offsetMin: 60,
+      kind: 'meal',
+      mealSlot: 'Breakfast',
+      quickProtein: 42,
+      quickKcal: 510
+    },
+    {
+      id: 'ws-lunch',
+      title: 'Meal 2 — Lunch',
+      subtitle: '52g Protein · 680 kcal',
+      time: shift(240),
+      offsetMin: 240,
+      kind: 'meal',
+      mealSlot: 'Lunch',
+      quickProtein: 52,
+      quickKcal: 680
+    },
+    {
+      id: 'ws-preworkout',
+      title: 'Pre-Workout Fuel / Creatine',
+      subtitle: '15g Protein · 250 kcal',
+      time: shift(480),
+      offsetMin: 480,
+      kind: 'meal',
+      mealSlot: 'Pre-Workout',
+      quickProtein: 15,
+      quickKcal: 250
+    },
+    {
+      id: 'ws-workout',
+      title: `Today's Workout — ${workoutLabel}`,
+      subtitle: 'Tap to launch active logger',
+      time: shift(540),
+      offsetMin: 540,
+      kind: 'workout'
+    },
+    {
+      id: 'ws-dinner',
+      title: 'Meal 3 — Dinner',
+      subtitle: '45g Protein · 620 kcal',
+      time: shift(660),
+      offsetMin: 660,
+      kind: 'meal',
+      mealSlot: 'Dinner',
+      quickProtein: 45,
+      quickKcal: 620
+    },
+    {
+      id: 'ws-bedtime',
+      title: 'Wind-Down & Target Bedtime',
+      subtitle: 'Dim lights · 7.5h sleep target',
+      time: shift(930),
+      offsetMin: 930,
+      kind: 'bedtime'
+    }
+  ];
+}
+
+export interface DailyInsight {
+  headline: string;
+  detail: string;
+  tag: string;
+}
+
+/**
+ * Computes a high-contrast coaching insight from today's protein pacing,
+ * workout completion, and readiness.
+ */
+export function getDailyInsight(data: {
+  proteinLogged: number;
+  proteinTarget: number;
+  kcalLogged: number;
+  kcalTarget: number;
+  workoutDone: boolean;
+  readinessScore: number;
+}): DailyInsight {
+  const proteinGap = Math.max(0, Math.round(data.proteinTarget - data.proteinLogged));
+  if (data.workoutDone && proteinGap <= 25) {
+    return {
+      tag: 'ON PACE',
+      headline: 'Training complete & protein locked in.',
+      detail: `${proteinGap}g protein remaining to hit your ${data.proteinTarget}g target.`
+    };
+  }
+  if (!data.workoutDone && data.readinessScore >= 75) {
+    return {
+      tag: 'PROGRESSIVE OVERLOAD',
+      headline: `Readiness ${data.readinessScore}/100 — push top sets today.`,
+      detail: `Aim for +1 rep or +2.5 kg on compound lifts. ${proteinGap}g protein left.`
+    };
+  }
+  if (proteinGap > 50) {
+    return {
+      tag: 'PROTEIN PACING',
+      headline: `${proteinGap}g protein remaining today.`,
+      detail: `Anchor your next meal around 40–50g protein to stay on your ${data.kcalTarget} kcal target.`
+    };
+  }
+  return {
+    tag: 'DAILY RHYTHM',
+    headline: 'Stay steady on hydration & steps.',
+    detail: `${data.kcalLogged} / ${data.kcalTarget} kcal logged so far.`
+  };
+}

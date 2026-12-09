@@ -138,6 +138,32 @@ export async function saveAppState(state: AppState): Promise<boolean> {
   return savedAny;
 }
 
+export function getLogicalTodayISO(now = new Date()): string {
+  // 4:00 AM daily reset preserves late-night logs
+  const shifted = new Date(now.getTime() - 4 * 60 * 60 * 1000);
+  const y = shifted.getFullYear();
+  const m = String(shifted.getMonth() + 1).padStart(2, '0');
+  const d = String(shifted.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getScheduleOffsetForDate(date: string): number {
+  try {
+    const raw = localStorage.getItem(`progrex_offset_${date}`);
+    return raw ? Number(raw) || 0 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function setScheduleOffsetForDate(date: string, offsetMinutes: number): void {
+  try {
+    localStorage.setItem(`progrex_offset_${date}`, String(offsetMinutes));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function exportStateAsJson(state: AppState): void {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
