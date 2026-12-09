@@ -67,7 +67,7 @@ export const WelcomeOnboarding: React.FC<Props> = ({
   return (
     <div className="min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] flex flex-col">
       {/* Top Bar */}
-      <header className="w-full max-w-lg mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between">
+      <header className="w-full max-w-lg mx-auto px-4 sm:px-6 pt-[calc(1.25rem+env(safe-area-inset-top))] flex items-center justify-between">
         <ProgrexLogo size="sm" />
         <button
           type="button"

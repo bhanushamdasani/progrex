@@ -424,7 +424,7 @@ export function App() {
   return (
     <div className="min-h-[100dvh] flex flex-col bg-[var(--bg)] text-[var(--text)]">
       {/* Minimal Top Bar */}
-      <header className="sticky top-0 z-30 bg-[var(--bg)]/85 backdrop-blur-xl border-b border-[var(--border)]">
+      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[var(--bg)]/85 backdrop-blur-xl border-b border-[var(--border)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <button onClick={() => navigate('dashboard')} className="flex items-center text-left">
             <ProgrexLogo size="sm" />

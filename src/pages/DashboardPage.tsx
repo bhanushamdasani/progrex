@@ -399,17 +399,40 @@ export const DashboardPage: React.FC<Props> = ({
               <div className="divide-y divide-[var(--border)]">
                 {[...(upNextBlock ? [upNextBlock] : []), ...upcomingBlocks].map((block, idx) => {
                   const isNext = idx === 0 && upNextBlock?.id === block.id;
+                  const handleRowTap = () => {
+                    if (block.category === 'gym') {
+                      onNavigate(state.activeSession ? 'active-workout' : 'workout-planner');
+                    } else if (block.category === 'meal') {
+                      onNavigate('diet-planner');
+                    } else if (block.category === 'sleep') {
+                      onNavigate('sleep-recovery');
+                    } else {
+                      onToggleBlock(block.id);
+                    }
+                  };
                   return (
                     <div
                       key={block.id}
-                      className={`px-4 sm:px-5 py-3 flex items-center justify-between gap-3 transition-colors ${
+                      onClick={handleRowTap}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleRowTap();
+                        }
+                      }}
+                      className={`px-4 sm:px-5 py-3 flex items-center justify-between gap-3 cursor-pointer transition-colors ${
                         isNext ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--surface-elevated)]/40'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <button
                           type="button"
-                          onClick={() => onToggleBlock(block.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleBlock(block.id);
+                          }}
                           className={`shrink-0 ${
                             isNext
                               ? 'text-[var(--accent-text)]'
@@ -433,7 +456,9 @@ export const DashboardPage: React.FC<Props> = ({
                           </div>
                         </div>
                       </div>
-                      {renderActionBtn(block, isNext)}
+                      <div onClick={(e) => e.stopPropagation()}>
+                        {renderActionBtn(block, isNext)}
+                      </div>
                     </div>
                   );
                 })}
